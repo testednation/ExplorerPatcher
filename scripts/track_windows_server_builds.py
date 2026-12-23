@@ -17,18 +17,26 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import email.utils
 import json
 import os
 import re
 import sys
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 MS_SERVER_RELEASE_INFO_URL = (
     "https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info"
+)
+MS_SERVER_INSIDERS_RSS_URL = (
+    "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=WindowsServerInsiders"
+)
+MS_SERVER_2028_WHATS_NEW_URL = (
+    "https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2028"
 )
 MS_FLIGHT_HUB_URL = "https://learn.microsoft.com/en-us/windows-insider/flight-hub/"
 GITHUB_API_BASE = "https://api.github.com"
@@ -276,6 +284,67 @@ def fetch_windows_server_releases() -> dict[str, Any]:
     return result
 
 
+def fetch_windows_server_2028_insider() -> dict[str, Any]:
+    """Fetch official Windows Server 2028 / vNext Insider Preview builds from Microsoft Tech Community RSS."""
+    raw_xml = http_get(MS_SERVER_INSIDERS_RSS_URL)
+    root = ET.fromstring(raw_xml)
+    flights: list[dict[str, str]] = []
+    seen_builds: set[str] = set()
+
+    for item in root.findall("./channel/item"):
+        title = (item.findtext("title") or "").strip()
+        if "announcing windows server" not in title.lower() or "build" not in title.lower():
+            continue
+        m = re.search(r"\bBuild\s+(\d{5}(?:\.\d+)?)\b", title, re.IGNORECASE)
+        if not m:
+            continue
+        build_num = m.group(1)
+        if build_num in seen_builds:
+            continue
+        seen_builds.add(build_num)
+
+        pub_raw = (item.findtext("pubDate") or "").strip()
+        release_date = pub_raw
+        if pub_raw:
+            try:
+                parsed = email.utils.parsedate_to_datetime(pub_raw)
+                release_date = parsed.strftime("%Y-%m-%d")
+            except Exception:
+                pass
+
+        link = (item.findtext("link") or "").strip()
+        flights.append(
+            {
+                "build": build_num,
+                "title": title,
+                "release_date": release_date,
+                "announcement_url": link,
+                "taskbar_dll": pick_taskbar_dll(build_num),
+            }
+        )
+
+    flights.sort(key=lambda x: tuple(int(p) for p in x["build"].split(".")), reverse=True)
+    if not flights:
+        return {}
+
+    latest = flights[0]
+    return {
+        "name": "Windows Server 2028 Insider Preview (vNext LTSC)",
+        "latest_build": latest["build"],
+        "latest_date": latest["release_date"],
+        "latest_title": latest["title"],
+        "announcement_url": latest["announcement_url"],
+        "minimum_clean_install_baseline": "29531",
+        "editions": [
+            "Standard (Desktop Experience / Server Core)",
+            "Datacenter (Desktop Experience / Server Core)",
+            "Datacenter: Azure Edition (VM evaluation)",
+        ],
+        "taskbar_dll": latest["taskbar_dll"],
+        "recent_builds": flights[:10],
+    }
+
+
 def fetch_flight_hub_previews() -> dict[str, Any]:
     html = http_get(MS_FLIGHT_HUB_URL)
     tables = parse_tables(html)
@@ -418,6 +487,24 @@ def collect_changes(
                 }
             )
 
+    prev_s28 = prev.get("windows_server_2028_insider", {})
+    curr_s28 = curr.get("windows_server_2028_insider", {})
+    old_s28_build = prev_s28.get("latest_build", "")
+    new_s28_build = curr_s28.get("latest_build", "")
+    if new_s28_build and new_s28_build != old_s28_build:
+        changes.append(
+            {
+                "detected_at": timestamp,
+                "category": "windows_server_2028_insider",
+                "target": curr_s28.get("name", "Windows Server 2028 Insider Preview"),
+                "previous": old_s28_build or "(initial)",
+                "current": new_s28_build,
+                "kb": curr_s28.get("latest_date", ""),
+                "release_date": curr_s28.get("latest_date", ""),
+                "taskbar_dll": curr_s28.get("taskbar_dll", ""),
+            }
+        )
+
     prev_fh = prev.get("insider_previews", {})
     curr_fh = curr.get("insider_previews", {})
     for key, entry in curr_fh.items():
@@ -512,13 +599,35 @@ def render_markdown(state: dict[str, Any]) -> str:
             f"{hp_str} | `{entry.get('taskbar_dll', '')}` | {entry.get('extended_support_end') or '—'} |"
         )
 
+    s28 = state.get("windows_server_2028_insider", {})
+    if s28:
+        lines.extend(
+            [
+                "",
+                "## Windows Server 2028 Insider Preview (vNext LTSC)",
+                "",
+                f"- **Latest Insider Build:** `{s28.get('latest_build', 'unknown')}` ({s28.get('latest_date', '')}) — [{s28.get('latest_title', 'Announcement')}]({s28.get('announcement_url', MS_SERVER_INSIDERS_RSS_URL)})",
+                f"- **Minimum Clean-Install Baseline:** `{s28.get('minimum_clean_install_baseline', '29531')}` (upgrades from older `26525` previews are unsupported by Microsoft)",
+                f"- **`ep_taskbar` DLL:** `{s28.get('taskbar_dll', 'ep_taskbar.ge.dll')}`",
+                "- **Editions:** " + ", ".join(s28.get("editions", [])),
+                "",
+                "| Build | Release Date | Announcement | `ep_taskbar` DLL |",
+                "| --- | --- | --- | --- |",
+            ]
+        )
+        for flight in s28.get("recent_builds", []):
+            lines.append(
+                f"| `{flight['build']}` | {flight.get('release_date') or '—'} | "
+                f"[{flight.get('title', 'Announcement')}]({flight.get('announcement_url', '')}) | "
+                f"`{flight.get('taskbar_dll', 'ep_taskbar.ge.dll')}` |"
+            )
+
     lines.extend(
         [
             "",
-            "## Windows Server 2028 / vNext & Insider Preview Branches (Flight Hub)",
+            "## Windows Insider Preview Branches (Flight Hub)",
             "",
-            "> Windows Server 2028 (vNext LTSC Public Preview) ships from the `29xxx` Future Platforms branch "
-            "(for example, Build `29716.1001` released Dec 7, 2026) and uses `ep_taskbar.ge.dll`.",
+            "> Windows Server 2028 Insider Preview shares the `29xxx` Future Platforms platform branch with Windows Insider Experimental flights and uses `ep_taskbar.ge.dll`.",
             "",
             "| Branch | Latest Build | Channel | Release Date | `ep_taskbar` DLL |",
             "| --- | --- | --- | --- | --- |",
@@ -596,6 +705,7 @@ def sync_build_guard_header(repo_root: Path, state: dict[str, Any]) -> bool:
         return False
 
     ws = state.get("windows_server", {})
+    s28 = state.get("windows_server_2028_insider", {})
     ip = state.get("insider_previews", {})
 
     replacements: dict[str, int] = {}
@@ -608,7 +718,11 @@ def sync_build_guard_header(repo_root: Path, state: dict[str, Any]) -> bool:
         if ubr is not None:
             replacements[macro] = ubr
 
-    max_vnext = 0
+    s28_maj = _extract_major(s28.get("latest_build", ""))
+    if s28_maj is not None and s28_maj >= 29531:
+        replacements["EP_BG_SERVER2028_INSIDER_BUILD"] = s28_maj
+
+    max_vnext = s28_maj or 0
     for entry in ip.values():
         maj = _extract_major(entry.get("latest_build", ""))
         if maj is not None and maj >= 29000 and maj > max_vnext:
@@ -676,6 +790,14 @@ def main() -> int:
     except Exception as exc:
         errors.append(f"Microsoft Learn Windows Server fetch failed: {exc}")
 
+    windows_server_2028_insider = prev_state.get("windows_server_2028_insider", {})
+    try:
+        fetched_s28 = fetch_windows_server_2028_insider()
+        if fetched_s28:
+            windows_server_2028_insider = fetched_s28
+    except Exception as exc:
+        errors.append(f"Microsoft Tech Community Server 2028 Insider fetch failed: {exc}")
+
     insider_previews = prev_state.get("insider_previews", {})
     try:
         fetched_fh = fetch_flight_hub_previews()
@@ -709,12 +831,15 @@ def main() -> int:
         "last_changed_utc": prev_state.get("last_changed_utc", now_utc),
         "sources": {
             "windows_server_release_info": MS_SERVER_RELEASE_INFO_URL,
+            "windows_server_2028_insiders_rss": MS_SERVER_INSIDERS_RSS_URL,
+            "windows_server_2028_whats_new": MS_SERVER_2028_WHATS_NEW_URL,
             "windows_insider_flight_hub": MS_FLIGHT_HUB_URL,
             "github_runner_images": "https://github.com/actions/runner-images",
             "upstream_explorerpatcher": "https://github.com/valinet/ExplorerPatcher",
             "ep_taskbar_releases": "https://github.com/ExplorerPatcher/ep_taskbar_releases",
         },
         "windows_server": windows_server,
+        "windows_server_2028_insider": windows_server_2028_insider,
         "insider_previews": insider_previews,
         "github_runners": github_runners,
         "upstream": upstream,

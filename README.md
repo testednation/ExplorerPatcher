@@ -19,20 +19,22 @@ This fork of [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatche
   - Press **`Ctrl+Shift+Enter`** to run any command or path elevated (**Run as Administrator** / `runas`).
 - Built-in Windows Shell **`SHAutoComplete`**, persistent MRU history (`HKCU\Software\ExplorerPatcher\XPAddressBarHistory`), automatic Dark/Light theme matching, and a right-click context menu.
 
-### 2. Windows Server Admin Tools & Enterprise Deployment
-- **Latest Windows Server Support:** Updated for **Windows Server 2025** (`26100.34034`), **Windows Server 2028 / vNext** (`29xxx`), **Windows Server 2022** (`20348.6019`), and **Windows Server 2019** (`17763.9625`), with pure-NTDLL edition detection in startup logs and Properties → About.
+### 2. Windows Server Admin Tools, Insider 2028 & Enterprise Deployment
+- **Latest Windows Server & Server Insider 2028 Support:**
+  - Full support for **Windows Server 2028 Insider Preview / vNext LTSC** (`29531`–`29716+` across Standard, Datacenter, and Datacenter: Azure Edition), **Windows Server 2025** (`26100.34034`), **Windows Server 2022** (`20348.6019`), and **Windows Server 2019** (`17763.9625`).
+  - Pure-NTDLL Windows Server & Insider edition detection, **Server Core / Dynamic Desktop** guard in setup (`/force` and `/extract` supported), and **optional WOW64 Feature-on-Demand** safety (automatically skips 32-bit `ExplorerPatcher.IA-32.dll` / `WOW6432Node` registration on Server 2028 hosts without WOW64).
 - **Taskbar Server Status Badge & `Win+Alt+S` Admin / RDP Quick-Launch Menu:**
-  - Compact live taskbar badge (`HOSTNAME | IPv4 | CPU% RAM% | Build`), auto-enabled on Windows Server (or enable on desktop Windows via `ServerStatusBadge`).
-  - Click the badge or press **`Win+Alt+S`** to launch Server Manager, Services, Event Viewer, Task Manager, Computer Management, Hyper-V Manager, Admin PowerShell/Terminal, Network Connections, and your recent Remote Desktop (`mstsc`) hosts.
+  - Compact live taskbar badge (`HOSTNAME | IPv4 | CPU% RAM% | Build`, with `[2028]` tag on Server 2028 Insider Preview and `[RDP]` tag over Remote Desktop), auto-enabled on Windows Server (or enable on desktop Windows via `ServerStatusBadge`).
+  - Click the badge or press **`Win+Alt+S`** to launch Server Manager, Services, Event Viewer, Task Manager, Computer Management, Hyper-V Manager, Admin Terminal, **PowerShell 7 inbox (`pwsh.exe`)**, **WSLc Linux Containers**, **Entra ID / Work or School**, and your recent Remote Desktop (`mstsc`) hosts.
 - **RDP Low-Bandwidth Mode (`ServerRdpLowBandwidth`):** Automatically detects Remote Desktop sessions (`SM_REMOTESESSION`) and disables taskbar blur/acrylic effects to save bandwidth and improve responsiveness.
 - **Group Policy (ADMX/ADML) & Unattended Profile Deployment:**
-  - Ready-to-deploy GPO templates in [`gpo/ExplorerPatcher.admx`](gpo/ExplorerPatcher.admx) and [`gpo/en-US/ExplorerPatcher.adml`](gpo/en-US/ExplorerPatcher.adml) plus a sample server profile [`gpo/profiles/windows-server-default.reg`](gpo/profiles/windows-server-default.reg) (also downloadable as `ep_gpo_templates.zip` in Releases).
-  - Deploy silently with a preconfigured profile: `ep_setup.exe /profile windows-server-default.reg`.
+  - Ready-to-deploy GPO templates in [`gpo/ExplorerPatcher.admx`](gpo/ExplorerPatcher.admx) and [`gpo/en-US/ExplorerPatcher.adml`](gpo/en-US/ExplorerPatcher.adml) plus profiles [`gpo/profiles/windows-server-default.reg`](gpo/profiles/windows-server-default.reg) and [`gpo/profiles/windows-server-2028-insider.reg`](gpo/profiles/windows-server-2028-insider.reg) (packaged as `ep_gpo_templates_<ver>.zip`).
+  - Deploy silently with a preconfigured profile: `ep_64_<ver>.exe /profile windows-server-2028-insider.reg`.
 
 ### 3. Changing-Build Safety & Automation
-- **Automated Build Tracker:** Live tracking of Windows Server LTSC releases, Hotpatch builds, Flight Hub `29xxx` previews, GitHub runner images, and upstream `valinet/ExplorerPatcher` / `ep_taskbar` updates in [`WINDOWS_SERVER_BUILDS.md`](WINDOWS_SERVER_BUILDS.md) and [`windows-server-builds.json`](windows-server-builds.json) (updated daily via [`.github/workflows/track-windows-server-builds.yml`](.github/workflows/track-windows-server-builds.yml)).
-- **Build Guard:** Verifies the running Windows Server/client OS build against verified build ceilings (`ExplorerPatcher/BuildGuard.h`) and shows live compatibility status in Properties → About and startup logs.
-- **One-Click Diagnostics Bundle:** Open **Properties → Settings and Uninstall → Export diagnostics bundle to Desktop** (or run `rundll32.exe ExplorerPatcher.amd64.dll,ZZExportDiagnostics`) to export a `.zip` with OS/build info, Build Guard status, registry settings, module versions, and recent Explorer event logs.
+- **Automated Build Tracker:** Live tracking of Windows Server LTSC releases, Hotpatch builds, official **Microsoft Tech Community Windows Server 2028 Insider Preview** flights, Flight Hub `29xxx` previews, GitHub runner images, and upstream `valinet/ExplorerPatcher` / `ep_taskbar` updates in [`WINDOWS_SERVER_BUILDS.md`](WINDOWS_SERVER_BUILDS.md) and [`windows-server-builds.json`](windows-server-builds.json) (updated daily via [`.github/workflows/track-windows-server-builds.yml`](.github/workflows/track-windows-server-builds.yml)).
+- **Build Guard:** Verifies the running Windows Server / Server 2028 Insider / client OS build against verified build ceilings (`ExplorerPatcher/BuildGuard.h`) and shows live compatibility status in Properties → About and startup logs.
+- **One-Click Diagnostics Bundle:** Open **Properties → Settings and Uninstall → Export diagnostics bundle to Desktop** (or run `rundll32.exe ExplorerPatcher.amd64.dll,ZZExportDiagnostics`) to export a `.zip` (using PowerShell 7 `pwsh.exe` or PowerShell 5.1) with OS/build info, Server edition, BuildLabEx, WOW64/PowerShell 7 status, Build Guard status, registry settings, and module versions.
 - **Automated Upstream Sync:** Daily workflow [`.github/workflows/upstream-sync.yml`](.github/workflows/upstream-sync.yml) checks `valinet/ExplorerPatcher` and opens a draft PR (or conflict report) whenever new upstream commits land.
 
 ### 4. Classic XP / Win7 Shell Additions
@@ -41,12 +43,12 @@ This fork of [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatche
 
 ## How to Install
 
-1. Download the latest release assets from the [Releases page](https://github.com/testednation/ExplorerPatcher/releases/latest):
-   * **Installers:** `ep_setup.exe` (x64) or `ep_setup_arm64.exe` (ARM64).
-   * **Portable Binaries:** `ep_binaries_x64.zip` (x64 + IA-32 DLLs/EXEs) or `ep_binaries_arm64.zip` (ARM64 + IA-32 DLLs/EXEs).
-   * **Enterprise GPO Templates & Profiles:** `ep_gpo_templates.zip` (`ExplorerPatcher.admx`, `en-US/ExplorerPatcher.adml`, `profiles/windows-server-default.reg`).
+1. Download the latest versioned release binaries from the [Releases page](https://github.com/testednation/ExplorerPatcher/releases/latest):
+   * **Installers:** `ep_64_<version>.exe` (64-bit x64) or `ep_arm64_<version>.exe` (64-bit ARM64).
+   * **Portable Binaries:** `ep_64_<version>.zip` (x64 + IA-32 DLLs/EXEs), `ep_arm64_<version>.zip` (ARM64 + IA-32 DLLs/EXEs), and `ep_32_<version>.zip` (standalone 32-bit `ExplorerPatcher.IA-32.dll` WOW64 companion binary).
+   * **Enterprise GPO Templates & Profiles:** `ep_gpo_templates_<version>.zip` (`ExplorerPatcher.admx`, `en-US/ExplorerPatcher.adml`, `profiles/windows-server-default.reg`, `profiles/windows-server-2028-insider.reg`).
    * **Symbols & Checksums:** `ep_symbols_<version>.zip` and `SHA256SUMS.txt`.
-2. Run `ep_setup.exe` (or `ep_setup.exe /profile path\to\profile.reg` for enterprise deployment). It will prompt for elevation, briefly restart `explorer.exe`, and install ExplorerPatcher.
+2. Run `ep_64_<version>.exe` (or `ep_64_<version>.exe /profile path\to\profile.reg` for enterprise deployment). It will prompt for elevation, briefly restart `explorer.exe`, and install ExplorerPatcher.
 3. Right-click the taskbar and choose **Properties**:
    * **Taskbar**: Configure Taskbar style, **XP Address Bar** (mode, target browser / WebView2 drawer, search engine, Always on Top, multi-monitor mirroring, COM DeskBand), **Windows Server status badge**, **RDP low-bandwidth mode**, and **Classic XP Quick Launch setup**.
    * **File Explorer**: Toggle **Classic XP Backspace key navigates Up one folder level** alongside File Explorer styling options.
@@ -64,19 +66,19 @@ Releases follow ExplorerPatcher's 4-part version format aligned to the latest tr
 <OSMajorBuild>.<UBR>.<EPMajor>.<EPMinor>
 ```
 
-For example, **`26100.34034.72.2`** targets Windows Server 2025 build `26100.34034` (`KB5143580`), ExplorerPatcher fork release series `72.2`.
+For example, **`26100.34034.72.3`** targets Windows Server 2025 build `26100.34034` (`KB5143580`) and Windows Server 2028 Insider Preview (`29716+`), ExplorerPatcher fork release series `72.3`.
 
 ## Uninstalling
 
 * Right-click the taskbar, click **Properties** (or search for **ExplorerPatcher**), and open the **Settings and Uninstall** section, or
 * Use **Programs and Features** in Control Panel or **Apps & features** in Settings, or
-* Run `ep_setup.exe /uninstall`, or
-* Rename `ep_setup.exe` to `ep_uninstall.exe` and run it.
+* Run `ep_64_<version>.exe /uninstall`, or
+* Rename the setup executable to `ep_uninstall.exe` and run it.
 
 ## Updating
 
-* **Built-in updater:** Go to **Properties → Updates** to check for and install releases directly from this repository.
-* **Manual update:** Download the latest [x64 installer (`ep_setup.exe`)](https://github.com/testednation/ExplorerPatcher/releases/latest/download/ep_setup.exe) or [ARM64 installer (`ep_setup_arm64.exe`)](https://github.com/testednation/ExplorerPatcher/releases/latest/download/ep_setup_arm64.exe) and run it.
+* **Built-in updater:** Go to **Properties → Updates** to check for and install releases directly from this repository (automatically resolves versioned `ep_64_<version>.exe` / `ep_arm64_<version>.exe` releases via the GitHub Releases API).
+* **Manual update:** Download the latest `ep_64_<version>.exe` (x64) or `ep_arm64_<version>.exe` (ARM64) from the [Latest Release](https://github.com/testednation/ExplorerPatcher/releases/latest) and run it.
 
 ## Credits & Upstream
 

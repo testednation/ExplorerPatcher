@@ -995,6 +995,30 @@ int WINAPI wWinMain(
         exit(0);
     }
     bIsUpdate = (argc >= 1 && !_wcsicmp(wargv[0], L"/update_silent"));
+    BOOL bForceInstall = FALSE;
+    for (int fi = 0; fi < argc; ++fi)
+    {
+        if (!_wcsicmp(wargv[fi], L"/force"))
+        {
+            bForceInstall = TRUE;
+            break;
+        }
+    }
+    if (bInstall && !bForceInstall && IsWindowsServerCore())
+    {
+        if (!bIsUpdate)
+        {
+            MessageBoxW(
+                NULL,
+                L"Windows Server Core was detected (no Desktop Experience shell).\n\n"
+                L"ExplorerPatcher requires Desktop Experience or Windows Server 2028 Dynamic Desktop GUI. "
+                L"Use /extract to unpack binaries or /force to override.",
+                _T(PRODUCT_NAME),
+                MB_OK | MB_ICONWARNING
+            );
+        }
+        exit(0);
+    }
     if (!bInstall && (!_wcsicmp(wargv[0], L"/uninstall") || bForcePromptForUninstall))
     {
         wchar_t mbText[256];
@@ -1314,7 +1338,7 @@ int WINAPI wWinMain(
                 }
             }
         }
-        if (CHECK_OK(bOk)) bOk = InstallResource(bInstall, hInstance, zipFile, PRODUCT_NAME ".IA-32.dll", wszPath, _T(PRODUCT_NAME) L".IA-32.dll");
+        if (CHECK_OK(bOk) && (!bInstall || IsWow64Available())) bOk = InstallResource(bInstall, hInstance, zipFile, PRODUCT_NAME ".IA-32.dll", wszPath, _T(PRODUCT_NAME) L".IA-32.dll");
 #if defined(_M_X64)
         if (CHECK_OK(bOk)) bOk = InstallResource(bInstall, hInstance, zipFile, PRODUCT_NAME ".amd64.dll", wszPath, _T(PRODUCT_NAME) L".amd64.dll");
 #elif defined(_M_ARM64)

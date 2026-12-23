@@ -251,11 +251,12 @@ jobs:
           tag_name: ${{ steps.vars.outputs.release_tag }}
           body: ${{ steps.release_description.outputs.data }}
           files: |
-            build/Release/ep_setup.exe
-            build/Release/ep_setup_arm64.exe
-            build/Release/ep_binaries_x64.zip
-            build/Release/ep_binaries_arm64.zip
-            build/Release/ep_gpo_templates.zip
+            build/Release/ep_64_${{ steps.vars.outputs.release_tag }}.exe
+            build/Release/ep_arm64_${{ steps.vars.outputs.release_tag }}.exe
+            build/Release/ep_64_${{ steps.vars.outputs.release_tag }}.zip
+            build/Release/ep_arm64_${{ steps.vars.outputs.release_tag }}.zip
+            build/Release/ep_32_${{ steps.vars.outputs.release_tag }}.zip
+            build/Release/ep_gpo_templates_${{ steps.vars.outputs.release_tag }}.zip
             build/Release/ep_symbols_${{ steps.vars.outputs.release_tag }}.zip
             build/Release/SHA256SUMS.txt
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -41,6 +41,17 @@ Updated for latest Windows Server builds: Windows Server 2025 (`26100.34034` / `
   * **Classic XP File Explorer `Backspace` -> Go Up (`XPBackspaceGoesUp`):** Restores Windows XP behavior where pressing `Backspace` in File Explorer's folder list navigates up one parent folder (`Alt+Up`) instead of Back.
 * **Release Packaging:** Added `ep_gpo_templates.zip` alongside `ep_setup.exe`, `ep_setup_arm64.exe`, `ep_binaries_x64.zip`, `ep_binaries_arm64.zip`, `ep_symbols_<tag>.zip`, and `SHA256SUMS.txt`.
 
+##### 3
+
+* **Full Windows Server Insider 2028 (vNext LTSC Public Preview) Support (`29531`–`29716+`):**
+  * **Accurate Insider & Edition Detection (`ExplorerPatcher/osutility.h`):** Added `IsWindowsServer2028Insider()`, `IsWindowsServerInsiderPreview()`, `IsWindowsServerCore()` (recognizing Desktop Experience and Windows Server 2028 Dynamic Desktop GUI), `IsWow64Available()`, `GetWindowsServerEditionName()` (`Standard`, `Datacenter`, `Datacenter: Azure Edition`), and `GetWindowsBuildLabEx()`. Correctly identifies Windows Server 2028 Insider Preview builds (`29531+` / `29706` / `29716+`) even when Windows Update labels flights as Windows 11.
+  * **WOW64 Feature-on-Demand & Server Core Safety (`ep_setup/ep_setup.c`, `ExplorerPatcher/dllmain.c`):** Conditionally skips `ExplorerPatcher.IA-32.dll` installation and `WOW6432Node` COM registration when WOW64 is not installed (for Windows Server 2028 hosts without the optional WOW64 FoD), and detects Server Core installations cleanly during setup (with `/extract` and `/force` overrides).
+  * **Windows Server 2028 Admin Tools & Diagnostics (`ExplorerPatcher/ServerTools.cpp`):** Adds `[2028]` taskbar badge indicator on Insider 2028 hosts, **PowerShell 7 inbox (`pwsh.exe`)** support in both the `Win+Alt+S` Admin Menu and Diagnostics Bundle `.zip` creation, quick launchers for **WSLc Linux Containers (`wslc`)** and **Entra ID / Work or School Account**, plus full Edition/Insider/Server Core/WOW64/BuildLabEx reporting in exported diagnostics bundles.
+  * **Build Guard & Live Server 2028 Insider Build Tracking (`ExplorerPatcher/BuildGuard.h`, `scripts/track_windows_server_builds.py`):** Verifies the `29531` clean-install baseline and `29716` Public Preview (up to `29728` Future Platforms) in Build Guard, tracks official Microsoft Tech Community Windows Server Insiders RSS build announcements live in `windows-server-builds.json` and `WINDOWS_SERVER_BUILDS.md`, and includes a ready-to-deploy `gpo/profiles/windows-server-2028-insider.reg` enterprise profile.
+* **Renamed Versioned Release Binaries (`ep_64_<ver>.exe` / `ep_arm64_<ver>.exe` / `ep_32_<ver>.zip`):**
+  * Renamed release assets to explicit architecture + version filenames: `ep_64_<ver>.exe` (x64 installer), `ep_arm64_<ver>.exe` (ARM64 installer), `ep_64_<ver>.zip` (x64 portable binaries), `ep_arm64_<ver>.zip` (ARM64 portable binaries), `ep_32_<ver>.zip` (32-bit `ExplorerPatcher.IA-32.dll` WOW64 companion binary), `ep_gpo_templates_<ver>.zip`, `ep_symbols_<ver>.zip`, and `SHA256SUMS.txt`.
+  * Updated the built-in updater (`ExplorerPatcher/updates.h`, `ExplorerPatcher/updates.cpp`) to query the GitHub Releases Latest API and automatically resolve versioned `ep_64_<ver>.exe` and `ep_arm64_<ver>.exe` installers.
+
 ## 26100.9711.71
 
 Tested on OS builds 22621.4317 x64, 22631.7652 x64, 26100.8037 ARM64, 26300.9711 x64, 26340.9767 x64, 26100.33650 x64, 28000.3231 x64, 28120.3302 x64, 29695.1001 x64, and 29698.1000 x64.

@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+; ExplorerPatcher Windows Server 2028 Insider Preview Profile (Builds 29531 / 29706 / 29716+)
+; Usage: ep_64_<version>.exe /profile windows-server-2028-insider.reg
+;
+; Tailored for Windows Server 2028 / vNext LTSC Public Preview (Desktop Experience / Dynamic Desktop):
+;   - Windows 10 (ExplorerPatcher) taskbar via ep_taskbar.ge.dll (with automatic ITrayUI ABI fallback)
+;   - XP Address Bar docked on taskbar (default browser, !bangs, Win+Alt+A anywhere)
+;   - Windows Server taskbar status badge with [2028] tag + Win+Alt+S Admin Menu (PowerShell 7 inbox, WSLc, Entra ID, RDP)
+;   - RDP low-bandwidth mode enabled (disables taskbar blur/acrylic in Remote Desktop sessions)
+;   - Classic XP File Explorer Backspace -> Up one folder
+;   - Update check notifications enabled so new Server 2028 Insider compatibility builds are surfaced
+
+[HKEY_CURRENT_USER\Software\ExplorerPatcher]
+"OldTaskbar"=dword:00000002
+"XPAddressBar"=dword:00000001
+"XPAddressBarBrowser"=dword:00000000
+"XPAddressBarSearchEngine"=dword:00000000
+"XPAddressBarAlwaysOnTop"=dword:00000001
+"XPAddressBarMultiMonitor"=dword:00000000
+"XPAddressBarDeskBand"=dword:00000000
+"ServerStatusBadge"=dword:00000001
+"ServerRdpLowBandwidth"=dword:00000001
+"XPBackspaceGoesUp"=dword:00000001
+"UpdatePolicy"=dword:00000001

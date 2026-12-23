@@ -1,9 +1,11 @@
 {
   "schema_version": 1,
-  "last_checked_utc": "2026-12-23T04:18:50Z",
-  "last_changed_utc": "2026-12-23T04:18:50Z",
+  "last_checked_utc": "2026-12-23T21:03:02Z",
+  "last_changed_utc": "2026-12-23T21:03:02Z",
   "sources": {
     "windows_server_release_info": "https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info",
+    "windows_server_2028_insiders_rss": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=WindowsServerInsiders",
+    "windows_server_2028_whats_new": "https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2028",
     "windows_insider_flight_hub": "https://learn.microsoft.com/en-us/windows-insider/flight-hub/",
     "github_runner_images": "https://github.com/actions/runner-images",
     "upstream_explorerpatcher": "https://github.com/valinet/ExplorerPatcher",
@@ -199,6 +201,57 @@
       ]
     }
   },
+  "windows_server_2028_insider": {
+    "name": "Windows Server 2028 Insider Preview (vNext LTSC)",
+    "latest_build": "29716",
+    "latest_date": "2026-12-07",
+    "latest_title": "Announcing Windows Server 2028/vNext Preview Build 29716",
+    "announcement_url": "https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-2028-vnext-preview-build-29716/m-p/4580034#M4489",
+    "minimum_clean_install_baseline": "29531",
+    "editions": [
+      "Standard (Desktop Experience / Server Core)",
+      "Datacenter (Desktop Experience / Server Core)",
+      "Datacenter: Azure Edition (VM evaluation)"
+    ],
+    "taskbar_dll": "ep_taskbar.ge.dll",
+    "recent_builds": [
+      {
+        "build": "29716",
+        "title": "Announcing Windows Server 2028/vNext Preview Build 29716",
+        "release_date": "2026-12-07",
+        "announcement_url": "https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-2028-vnext-preview-build-29716/m-p/4580034#M4489",
+        "taskbar_dll": "ep_taskbar.ge.dll"
+      },
+      {
+        "build": "29706",
+        "title": "Announcing Windows Server vNext Preview Build 29706",
+        "release_date": "2026-11-17",
+        "announcement_url": "https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29706/m-p/4574165#M4469",
+        "taskbar_dll": "ep_taskbar.ge.dll"
+      },
+      {
+        "build": "29683",
+        "title": "Announcing Windows Server vNext Preview Build 29683",
+        "release_date": "2026-10-12",
+        "announcement_url": "https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29683/m-p/4563923#M4461",
+        "taskbar_dll": "ep_taskbar.ge.dll"
+      },
+      {
+        "build": "29667",
+        "title": "Announcing Windows Server vNext Preview Build 29667",
+        "release_date": "2026-09-22",
+        "announcement_url": "https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29667/m-p/4559072#M4444",
+        "taskbar_dll": "ep_taskbar.ge.dll"
+      },
+      {
+        "build": "29659",
+        "title": "Announcing Windows Server vNext Preview Build 29659",
+        "release_date": "2026-09-09",
+        "announcement_url": "https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29659/m-p/4554949#M4437",
+        "taskbar_dll": "ep_taskbar.ge.dll"
+      }
+    ]
+  },
   "insider_previews": {
     "windows_11_future_platforms": {
       "branch": "Windows 11, Future Platforms",
@@ -282,6 +335,16 @@
     "29698.1000"
   ],
   "change_history": [
+    {
+      "detected_at": "2026-12-23T21:03:02Z",
+      "category": "windows_server_2028_insider",
+      "target": "Windows Server 2028 Insider Preview (vNext LTSC)",
+      "previous": "(initial)",
+      "current": "29716",
+      "kb": "2026-12-07",
+      "release_date": "2026-12-07",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
     {
       "detected_at": "2026-12-23T04:18:50Z",
       "category": "windows_server",

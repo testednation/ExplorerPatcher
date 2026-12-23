@@ -13239,7 +13239,7 @@ HRESULT WINAPI _DllRegisterServer()
         PathRemoveExtensionW(wszFilename);
         wcscat_s(wszFilename, MAX_PATH, L".IA-32.dll");
     }
-    if (!dwLastError)
+    if (!dwLastError && IsWow64Available() && GetFileAttributesW(wszFilename) != INVALID_FILE_ATTRIBUTES)
     {
         dwLastError = RegCreateKeyExW(
             HKEY_LOCAL_MACHINE,
