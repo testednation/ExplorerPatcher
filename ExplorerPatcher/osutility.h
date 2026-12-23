@@ -142,13 +142,128 @@ static inline BOOL IsWindowsServer2028OrHigher()
     return IsWindowsServer() && global_rovi.dwBuildNumber >= 29500;
 }
 
+static inline BOOL IsWindowsServer2028Insider()
+{
+    InitializeGlobalVersionAndUBR();
+    if (!IsWindowsServer()) return FALSE;
+    DWORD b = global_rovi.dwBuildNumber;
+    // Official Windows Server 2028 / vNext LTSC Preview baseline is 29531+ (Public Preview 29706 / 29716+),
+    // plus earlier 2025 vNext Server Insider Previews (26360..26599).
+    return (b >= 29531) || (b >= 26360 && b <= 26599);
+}
+
+static inline BOOL GetWindowsBuildLabEx(WCHAR* pszOut, DWORD cchOut)
+{
+    if (!pszOut || cchOut == 0) return FALSE;
+    pszOut[0] = 0;
+    DWORD cb = cchOut * sizeof(WCHAR);
+    return RegGetValueW(
+        HKEY_LOCAL_MACHINE,
+        L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+        L"BuildLabEx",
+        RRF_RT_REG_SZ,
+        NULL,
+        pszOut,
+        &cb
+    ) == ERROR_SUCCESS && pszOut[0] != 0;
+}
+
+static inline BOOL IsWindowsServerInsiderPreview()
+{
+    if (!IsWindowsServer()) return FALSE;
+    if (IsWindowsServer2028Insider()) return TRUE;
+    WCHAR lab[128];
+    if (GetWindowsBuildLabEx(lab, ARRAYSIZE(lab)))
+    {
+        if (wcsstr(lab, L"prerelease") || wcsstr(lab, L"rs_flight") || wcsstr(lab, L"ge_prerelease"))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static inline BOOL IsWindowsServerCore()
+{
+    if (!IsWindowsServer()) return FALSE;
+    // Check Server-Gui-Shell first so Windows Server 2028 Dynamic Desktop GUI is recognized automatically
+    DWORD dwGuiShell = 0;
+    DWORD cb = sizeof(dwGuiShell);
+    if (RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Server\\ServerLevels",
+            L"Server-Gui-Shell",
+            RRF_RT_REG_DWORD,
+            NULL,
+            &dwGuiShell,
+            &cb) == ERROR_SUCCESS && dwGuiShell == 1)
+    {
+        return FALSE;
+    }
+    WCHAR instType[64];
+    instType[0] = 0;
+    cb = sizeof(instType);
+    if (RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+            L"InstallationType",
+            RRF_RT_REG_SZ,
+            NULL,
+            instType,
+            &cb) == ERROR_SUCCESS)
+    {
+        if (_wcsicmp(instType, L"Server Core") == 0 || _wcsicmp(instType, L"Nano Server") == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static inline BOOL IsWow64Available()
+{
+    WCHAR wszWow[MAX_PATH];
+    UINT len = GetSystemWow64DirectoryW(wszWow, ARRAYSIZE(wszWow));
+    if (len == 0 || len >= ARRAYSIZE(wszWow) - 16)
+        return FALSE;
+    wcscat_s(wszWow, ARRAYSIZE(wszWow), L"\\ntdll.dll");
+    return GetFileAttributesW(wszWow) != INVALID_FILE_ATTRIBUTES;
+}
+
+static inline BOOL GetWindowsServerEditionName(WCHAR* pszOut, DWORD cchOut)
+{
+    if (!pszOut || cchOut == 0) return FALSE;
+    pszOut[0] = 0;
+    WCHAR editionId[64];
+    editionId[0] = 0;
+    DWORD cb = sizeof(editionId);
+    if (RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+            L"EditionID",
+            RRF_RT_REG_SZ,
+            NULL,
+            editionId,
+            &cb) == ERROR_SUCCESS && editionId[0])
+    {
+        if (_wcsicmp(editionId, L"ServerAzureDatacenter") == 0 || _wcsicmp(editionId, L"ServerDatacenterACor") == 0)
+            wcscpy_s(pszOut, cchOut, L"Datacenter: Azure Edition");
+        else if (wcsstr(editionId, L"Datacenter"))
+            wcscpy_s(pszOut, cchOut, L"Datacenter");
+        else if (wcsstr(editionId, L"Standard"))
+            wcscpy_s(pszOut, cchOut, L"Standard");
+        else
+            wcscpy_s(pszOut, cchOut, editionId);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 static inline const WCHAR* GetWindowsVersionDisplayName()
 {
     InitializeGlobalVersionAndUBR();
     if (IsWindowsServer())
     {
         DWORD b = global_rovi.dwBuildNumber;
+        if (b >= 29531) return L"Windows Server 2028 Insider Preview";
         if (b >= 29500) return L"Windows Server 2028";
+        if (b >= 26360 && b <= 26599) return L"Windows Server vNext Insider Preview";
         if (b >= 26000) return L"Windows Server 2025";
         if (b >= 25398) return L"Windows Server 23H2";
         if (b >= 20348) return L"Windows Server 2022";

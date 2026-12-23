@@ -1,4 +1,4 @@
-﻿#include "updates.h"
+#include "updates.h"
 
 #include <Shlwapi.h>
 #pragma comment(lib, "Shlwapi.lib")
@@ -223,8 +223,10 @@ BOOL IsUpdateAvailableHelper(
     hstrDownloadUrl.Set(url);
     HINTERNET hInternet = nullptr;
 
-    if (bUpdatePreferStaging)
+    BOOL bUseGitHubApi = bUpdatePreferStaging || (wcsstr(hstrDownloadUrl.GetRawBuffer(nullptr), L"api.github.com/") != nullptr);
+    if (bUseGitHubApi)
     {
+        bUpdatePreferStaging = TRUE; // Prevent raw JSON URL download if API resolution fails
         BOOL bRet = FALSE;
         std::string jsonStr;
 
@@ -289,14 +291,28 @@ BOOL IsUpdateAvailableHelper(
                 *outHtmlUrl = nullptr;
                 *outDownloadUrl = nullptr;
 
-                ComPtr<IJsonArrayStatics> jsonArrayStatics;
-                RETURN_IF_FAILED(GetActivationFactory(Wrappers::HStringReference(RuntimeClass_Windows_Data_Json_JsonArray).Get(), &jsonArrayStatics));
-
-                ComPtr<IJsonArray> releases;
-                RETURN_IF_FAILED(jsonArrayStatics->Parse(Wrappers::HStringReference(pszJsonStr).Get(), &releases));
+                const WCHAR* pTrim = pszJsonStr;
+                while (*pTrim == L' ' || *pTrim == L'\t' || *pTrim == L'\r' || *pTrim == L'\n')
+                    ++pTrim;
 
                 ComPtr<IJsonObject> firstRelease;
-                RETURN_IF_FAILED(releases->GetObjectAt(0, &firstRelease));
+                if (*pTrim == L'[')
+                {
+                    ComPtr<IJsonArrayStatics> jsonArrayStatics;
+                    RETURN_IF_FAILED(GetActivationFactory(Wrappers::HStringReference(RuntimeClass_Windows_Data_Json_JsonArray).Get(), &jsonArrayStatics));
+
+                    ComPtr<IJsonArray> releases;
+                    RETURN_IF_FAILED(jsonArrayStatics->Parse(Wrappers::HStringReference(pszJsonStr).Get(), &releases));
+
+                    RETURN_IF_FAILED(releases->GetObjectAt(0, &firstRelease));
+                }
+                else
+                {
+                    ComPtr<IJsonObjectStatics> jsonObjectStatics;
+                    RETURN_IF_FAILED(GetActivationFactory(Wrappers::HStringReference(RuntimeClass_Windows_Data_Json_JsonObject).Get(), &jsonObjectStatics));
+
+                    RETURN_IF_FAILED(jsonObjectStatics->Parse(Wrappers::HStringReference(pszJsonStr).Get(), &firstRelease));
+                }
 
                 RETURN_IF_FAILED(firstRelease->GetNamedString(Wrappers::HStringReference(L"html_url").Get(), outHtmlUrl));
 
@@ -324,7 +340,14 @@ BOOL IsUpdateAvailableHelper(
                     RETURN_IF_FAILED(asset->GetNamedString(Wrappers::HStringReference(L"name").Get(), name.ReleaseAndGetAddressOf()));
 
                     const WCHAR* pszName = name.GetRawBuffer(nullptr);
-                    if (wcscmp(pszName, _T(SETUP_UTILITY_NAME)) == 0)
+                    size_t nameLen = wcslen(pszName);
+                    BOOL bEndsExe = (nameLen > 4 && _wcsicmp(pszName + nameLen - 4, L".exe") == 0);
+#if defined(_M_ARM64)
+                    BOOL bVersionedMatch = bEndsExe && (_wcsnicmp(pszName, L"ep_arm64_", 9) == 0);
+#else
+                    BOOL bVersionedMatch = bEndsExe && (_wcsnicmp(pszName, L"ep_64_", 6) == 0);
+#endif
+                    if (bVersionedMatch || wcscmp(pszName, _T(SETUP_UTILITY_NAME)) == 0)
                     {
                         RETURN_IF_FAILED(asset->GetNamedString(Wrappers::HStringReference(L"browser_download_url").Get(), outDownloadUrl));
                         return S_OK;
@@ -346,7 +369,7 @@ BOOL IsUpdateAvailableHelper(
                 }
                 if (hstrDownloadUrl.Get())
                 {
-                    wprintf(L"[Updates] Prerelease update URL: \"%s\"\n", hstrDownloadUrl.GetRawBuffer(nullptr));
+                    wprintf(L"[Updates] Resolved update URL: \"%s\"\n", hstrDownloadUrl.GetRawBuffer(nullptr));
                     bUpdatePreferStaging = FALSE; // Success
                 }
             }
@@ -861,8 +884,11 @@ BOOL IsUpdateAvailable(LPCWSTR wszDataStore, char* szCheckAgainst, BOOL* lpFail,
         {
             wcscat_s(szUpdateURL, MAX_PATH, _T(UPDATES_RELEASE_INFO_URL_STABLE));
         }
-        wcscat_s(szUpdateURL, MAX_PATH, _T("/download/"));
-        wcscat_s(szUpdateURL, MAX_PATH, _T(SETUP_UTILITY_NAME));
+        if (wcsstr(szUpdateURL, L"api.github.com/") == nullptr)
+        {
+            wcscat_s(szUpdateURL, MAX_PATH, _T("/download/"));
+            wcscat_s(szUpdateURL, MAX_PATH, _T(SETUP_UTILITY_NAME));
+        }
         if (wszInfoURL)
         {
             dwSize = sizeof(WCHAR) * cchInfoURL;
@@ -977,8 +1003,11 @@ BOOL UpdateProduct(LPCWSTR wszDataStore, CToastData* toastData, BOOL bNoConfirma
         {
             wcscat_s(szUpdateURL, MAX_PATH, _T(UPDATES_RELEASE_INFO_URL_STABLE));
         }
-        wcscat_s(szUpdateURL, MAX_PATH, _T("/download/"));
-        wcscat_s(szUpdateURL, MAX_PATH, _T(SETUP_UTILITY_NAME));
+        if (wcsstr(szUpdateURL, L"api.github.com/") == nullptr)
+        {
+            wcscat_s(szUpdateURL, MAX_PATH, _T("/download/"));
+            wcscat_s(szUpdateURL, MAX_PATH, _T(SETUP_UTILITY_NAME));
+        }
         dwSize = sizeof(DWORD);
         RegQueryValueExW(
             hKey,

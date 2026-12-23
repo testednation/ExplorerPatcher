@@ -52,6 +52,9 @@ namespace
     constexpr UINT kCmdRegedit = 3010;
     constexpr UINT kCmdSconfig = 3011;
     constexpr UINT kCmdAdminTerminal = 3012;
+    constexpr UINT kCmdPwsh7 = 3014;
+    constexpr UINT kCmdWslc = 3015;
+    constexpr UINT kCmdEntraId = 3016;
     constexpr UINT kCmdMstsc = 3013;
     constexpr UINT kCmdRdpMruBase = 3100; // 3100..3115
 
@@ -252,16 +255,19 @@ namespace
 
         wchar_t text[256];
         bool isRdp = (GetSystemMetrics(SM_REMOTESESSION) != 0);
+        const wchar_t* insiderTag = IsWindowsServer2028Insider() ? L"[2028] " : L"";
         if (!s.ipAddr.empty())
         {
-            swprintf_s(text, L"%s%s | %s | CPU %d%% RAM %d%% | %s",
+            swprintf_s(text, L"%s%s%s | %s | CPU %d%% RAM %d%% | %s",
                 isRdp ? L"[RDP] " : L"",
+                insiderTag,
                 s.hostName.c_str(), s.ipAddr.c_str(), s.cpuPct, s.ramPct, s.buildStr.c_str());
         }
         else
         {
-            swprintf_s(text, L"%s%s | CPU %d%% RAM %d%% | %s",
+            swprintf_s(text, L"%s%s%s | CPU %d%% RAM %d%% | %s",
                 isRdp ? L"[RDP] " : L"",
+                insiderTag,
                 s.hostName.c_str(), s.cpuPct, s.ramPct, s.buildStr.c_str());
         }
         s.displayText = text;
@@ -668,6 +674,16 @@ extern "C" void ServerTools_ShowAdminMenu(HWND hwndOwner, POINT ptScreen)
     AppendMenuW(hMenu, MF_STRING, kCmdRegedit,       L"Registry Editor (regedit)");
     AppendMenuW(hMenu, MF_STRING, kCmdSconfig,       L"Server Configuration (sconfig)");
     AppendMenuW(hMenu, MF_STRING, kCmdAdminTerminal, L"Admin Terminal / PowerShell");
+    wchar_t pwshProbe[MAX_PATH] = {};
+    bool hasPwsh7 = (SearchPathW(nullptr, L"pwsh.exe", nullptr, MAX_PATH, pwshProbe, nullptr) > 0);
+    if (hasPwsh7 || IsWindowsServer2028Insider())
+        AppendMenuW(hMenu, MF_STRING, kCmdPwsh7, L"PowerShell 7 (Admin / pwsh)");
+    wchar_t wslcProbe[MAX_PATH] = {};
+    bool hasWslc = (SearchPathW(nullptr, L"wslc.exe", nullptr, MAX_PATH, wslcProbe, nullptr) > 0);
+    if (hasWslc || IsWindowsServer2028Insider())
+        AppendMenuW(hMenu, MF_STRING, kCmdWslc, L"WSLc Linux Containers (wslc)");
+    if (IsWindowsServer2028Insider())
+        AppendMenuW(hMenu, MF_STRING, kCmdEntraId, L"Entra ID / Work or School Account");
     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
 
     // Dynamic Recent RDP Connections submenu
@@ -730,10 +746,21 @@ extern "C" void ServerTools_ShowAdminMenu(HWND hwndOwner, POINT ptScreen)
         wchar_t found[MAX_PATH] = {};
         if (SearchPathW(nullptr, L"wt.exe", nullptr, MAX_PATH, found, nullptr) > 0)
             LaunchItem(hwndOwner, found, nullptr, true);
+        else if (hasPwsh7)
+            LaunchItem(hwndOwner, pwshProbe, nullptr, true);
         else
             LaunchItem(hwndOwner, L"powershell.exe", nullptr, true);
         break;
     }
+    case kCmdPwsh7:
+        LaunchItem(hwndOwner, hasPwsh7 ? pwshProbe : L"pwsh.exe", nullptr, true);
+        break;
+    case kCmdWslc:
+        LaunchItem(hwndOwner, L"cmd.exe", L"/k wslc --help", true);
+        break;
+    case kCmdEntraId:
+        LaunchItem(hwndOwner, L"ms-settings:workplace", nullptr, false);
+        break;
     case kCmdMstsc:         LaunchItem(hwndOwner, L"mstsc.exe", nullptr, false); break;
     }
 }
@@ -762,6 +789,10 @@ extern "C" void ServerTools_ExportDiagnosticsBundle(HWND hwndOwner)
             InitializeGlobalVersionAndUBR();
             wchar_t bgStatus[256] = {};
             BuildGuard_Evaluate(bgStatus, 256);
+            wchar_t edition[64] = {};
+            wchar_t buildLab[128] = {};
+            wchar_t pwshPath[MAX_PATH] = {};
+            bool hasPwsh = (SearchPathW(nullptr, L"pwsh.exe", nullptr, MAX_PATH, pwshPath, nullptr) > 0);
 
             fwprintf(f, L"ExplorerPatcher Diagnostics Bundle\n");
             fwprintf(f, L"==================================\n");
@@ -772,9 +803,18 @@ extern "C" void ServerTools_ExportDiagnosticsBundle(HWND hwndOwner)
 #else
             fwprintf(f, L"Architecture: x64\n");
 #endif
-            fwprintf(f, L"OS Edition: %s\n", GetWindowsVersionDisplayName());
+            fwprintf(f, L"OS Display Name: %s\n", GetWindowsVersionDisplayName());
+            if (GetWindowsServerEditionName(edition, ARRAYSIZE(edition)))
+                fwprintf(f, L"Server Edition: %s\n", edition);
             fwprintf(f, L"OS Build: %u.%u.%u.%u\n", global_rovi.dwMajorVersion, global_rovi.dwMinorVersion, global_rovi.dwBuildNumber, global_ubr);
-            fwprintf(f, L"Windows Server SKU: %s\n", IsWindowsServer() ? L"Yes" : L"No");
+            if (GetWindowsBuildLabEx(buildLab, ARRAYSIZE(buildLab)))
+                fwprintf(f, L"BuildLabEx: %s\n", buildLab);
+            fwprintf(f, L"Windows Server SKU: %s (Insider Preview: %s, Server Core: %s)\n",
+                IsWindowsServer() ? L"Yes" : L"No",
+                IsWindowsServerInsiderPreview() ? L"Yes" : L"No",
+                IsWindowsServerCore() ? L"Yes" : L"No");
+            fwprintf(f, L"WOW64 Subsystem Available: %s\n", IsWow64Available() ? L"Yes" : L"No");
+            fwprintf(f, L"PowerShell 7 (pwsh.exe): %s\n", hasPwsh ? pwshPath : L"Not found");
             fwprintf(f, L"Remote Desktop Session: %s (Low-Bandwidth Mode: %s)\n",
                 GetSystemMetrics(SM_REMOTESESSION) ? L"Yes" : L"No",
                 ServerTools_IsRdpLowBandwidthActive() ? L"Active" : L"Inactive");
@@ -856,12 +896,17 @@ extern "C" void ServerTools_ExportDiagnosticsBundle(HWND hwndOwner)
         }
     }
 
-    // 5. Compress into .zip on Desktop via PowerShell and select in File Explorer
+    // 5. Compress into .zip on Desktop via PowerShell 7 (Server 2028 inbox) or Windows PowerShell 5.1
     {
+        wchar_t psExe[MAX_PATH] = {};
+        const wchar_t* chosenPs = L"powershell.exe";
+        if (SearchPathW(nullptr, L"pwsh.exe", nullptr, MAX_PATH, psExe, nullptr) > 0)
+            chosenPs = psExe;
+
         std::wstring psCmd = L"-NoProfile -WindowStyle Hidden -Command \"Compress-Archive -Path '" + folder + L"\\*' -DestinationPath '" + zipPath + L"' -Force\"";
         SHELLEXECUTEINFOW sei = { sizeof(sei) };
         sei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI;
-        sei.lpFile = L"powershell.exe";
+        sei.lpFile = chosenPs;
         sei.lpParameters = psCmd.c_str();
         sei.nShow = SW_HIDE;
         if (ShellExecuteExW(&sei) && sei.hProcess)

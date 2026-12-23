@@ -2,8 +2,8 @@
 
 Automatically maintained by [`scripts/track_windows_server_builds.py`](scripts/track_windows_server_builds.py) and [`.github/workflows/track-windows-server-builds.yml`](.github/workflows/track-windows-server-builds.yml).
 
-- **Last Checked (UTC):** `2026-12-23T04:18:50Z`
-- **Last Build Change (UTC):** `2026-12-23T04:18:50Z`
+- **Last Checked (UTC):** `2026-12-23T21:03:02Z`
+- **Last Build Change (UTC):** `2026-12-23T21:03:02Z`
 - **Upstream ExplorerPatcher Release:** `26100.9711.71.3` (HEAD `7f9e2b600e87`)
 - **Latest `ep_taskbar` Release:** `v1.0.5.0`
 
@@ -16,9 +16,24 @@ Automatically maintained by [`scripts/track_windows_server_builds.py`](scripts/t
 | Windows Server 2019 (version 1809) | `17763.9625` | KB5143582 | 2026-12 OOB | 2026-12-10 | — | `ep_taskbar.rs2.dll` | 2029-01-09 |
 | Windows Server 2016 (version 1607) | `14393.9784` | KB5143581 | 2026-12 OOB | 2026-12-10 | — | `unsupported (<15063)` | 2027-01-12 |
 
-## Windows Server 2028 / vNext & Insider Preview Branches (Flight Hub)
+## Windows Server 2028 Insider Preview (vNext LTSC)
 
-> Windows Server 2028 (vNext LTSC Public Preview) ships from the `29xxx` Future Platforms branch (for example, Build `29716.1001` released Dec 7, 2026) and uses `ep_taskbar.ge.dll`.
+- **Latest Insider Build:** `29716` (2026-12-07) — [Announcing Windows Server 2028/vNext Preview Build 29716](https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-2028-vnext-preview-build-29716/m-p/4580034#M4489)
+- **Minimum Clean-Install Baseline:** `29531` (upgrades from older `26525` previews are unsupported by Microsoft)
+- **`ep_taskbar` DLL:** `ep_taskbar.ge.dll`
+- **Editions:** Standard (Desktop Experience / Server Core), Datacenter (Desktop Experience / Server Core), Datacenter: Azure Edition (VM evaluation)
+
+| Build | Release Date | Announcement | `ep_taskbar` DLL |
+| --- | --- | --- | --- |
+| `29716` | 2026-12-07 | [Announcing Windows Server 2028/vNext Preview Build 29716](https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-2028-vnext-preview-build-29716/m-p/4580034#M4489) | `ep_taskbar.ge.dll` |
+| `29706` | 2026-11-17 | [Announcing Windows Server vNext Preview Build 29706](https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29706/m-p/4574165#M4469) | `ep_taskbar.ge.dll` |
+| `29683` | 2026-10-12 | [Announcing Windows Server vNext Preview Build 29683](https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29683/m-p/4563923#M4461) | `ep_taskbar.ge.dll` |
+| `29667` | 2026-09-22 | [Announcing Windows Server vNext Preview Build 29667](https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29667/m-p/4559072#M4444) | `ep_taskbar.ge.dll` |
+| `29659` | 2026-09-09 | [Announcing Windows Server vNext Preview Build 29659](https://techcommunity.microsoft.com/t5/windows-server-insiders/announcing-windows-server-vnext-preview-build-29659/m-p/4554949#M4437) | `ep_taskbar.ge.dll` |
+
+## Windows Insider Preview Branches (Flight Hub)
+
+> Windows Server 2028 Insider Preview shares the `29xxx` Future Platforms platform branch with Windows Insider Experimental flights and uses `ep_taskbar.ge.dll`.
 
 | Branch | Latest Build | Channel | Release Date | `ep_taskbar` DLL |
 | --- | --- | --- | --- | --- |
@@ -44,6 +59,7 @@ Automatically maintained by [`scripts/track_windows_server_builds.py`](scripts/t
 
 | Detected (UTC) | Target | Previous | Current | KB / Details | `ep_taskbar` DLL |
 | --- | --- | --- | --- | --- | --- |
+| `2026-12-23T21:03:02Z` | Windows Server 2028 Insider Preview (vNext LTSC) | `(initial)` | `29716` | 2026-12-07 | `ep_taskbar.ge.dll` |
 | `2026-12-23T04:18:50Z` | Windows Server 2025 | `(initial)` | `26100.34034` | KB5143580 | `ep_taskbar.ge.dll` |
 | `2026-12-23T04:18:50Z` | Windows Server 2025 (Hotpatch) | `(initial)` | `26100.33917` | KB5134633 | `ep_taskbar.ge.dll` |
 | `2026-12-23T04:18:50Z` | Windows Server 2022 | `(initial)` | `20348.6019` | KB5143584 | `ep_taskbar.fe.dll` |
