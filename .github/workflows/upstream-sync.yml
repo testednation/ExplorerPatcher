@@ -1,0 +1,129 @@
+name: Upstream Auto-Sync
+
+on:
+  schedule:
+    # Daily at 20:00 UTC (1 hour after the Windows Server build tracker)
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: upstream-auto-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout fork with full history
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Check upstream valinet/ExplorerPatcher for new commits
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git remote add upstream https://github.com/valinet/ExplorerPatcher.git || git remote set-url upstream https://github.com/valinet/ExplorerPatcher.git
+          git fetch upstream master --tags
+
+          COUNT=$(git rev-list --count HEAD..upstream/master)
+          UPSTREAM_SHA=$(git rev-parse --short upstream/master)
+          EP_TASKBAR_TAG=$(gh api repos/ExplorerPatcher/ep_taskbar_releases/releases/latest --jq '.tag_name // "unknown"' 2>/dev/null || echo "unknown")
+
+          echo "count=${COUNT}" >> "$GITHUB_OUTPUT"
+          echo "upstream_sha=${UPSTREAM_SHA}" >> "$GITHUB_OUTPUT"
+          echo "ep_taskbar_tag=${EP_TASKBAR_TAG}" >> "$GITHUB_OUTPUT"
+
+          if [ "$COUNT" -gt 0 ]; then
+            COMMITS=$(git log --oneline -n 30 HEAD..upstream/master)
+            {
+              echo "commits<<EP_UPSTREAM_EOF"
+              echo "$COMMITS"
+              echo "EP_UPSTREAM_EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Attempt merge into upstream-sync branch
+        id: merge
+        if: steps.check.outputs.count != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B upstream-sync origin/master
+          if git merge --no-edit upstream/master; then
+            git push origin upstream-sync --force-with-lease
+            echo "status=clean" >> "$GITHUB_OUTPUT"
+          else
+            CONFLICTS=$(git diff --name-only --diff-filter=U || true)
+            git merge --abort || true
+            echo "status=conflict" >> "$GITHUB_OUTPUT"
+            {
+              echo "conflicts<<EP_CONFLICT_EOF"
+              echo "$CONFLICTS"
+              echo "EP_CONFLICT_EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update draft PR for clean upstream sync
+        if: steps.merge.outputs.status == 'clean'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COUNT: ${{ steps.check.outputs.count }}
+          UPSTREAM_SHA: ${{ steps.check.outputs.upstream_sha }}
+          EP_TASKBAR_TAG: ${{ steps.check.outputs.ep_taskbar_tag }}
+          COMMITS: ${{ steps.check.outputs.commits }}
+        run: |
+          TITLE="chore(upstream): sync ${COUNT} commit(s) from valinet/ExplorerPatcher (${UPSTREAM_SHA})"
+          BODY=$(printf '### Upstream Auto-Sync (`valinet/ExplorerPatcher`)\n\n- **New upstream commits:** `%s` (up to `%s`)\n- **Latest `ep_taskbar_releases` tag:** `%s`\n- **Merge status:** Clean merge onto `upstream-sync`\n\n#### Included Commits\n```text\n%s\n```\n\nReview CI build results before marking ready for review and merging into `master`.\n' \
+            "$COUNT" "$UPSTREAM_SHA" "$EP_TASKBAR_TAG" "$COMMITS")
+
+          EXISTING_PR=$(gh pr list --state open --head upstream-sync --base master --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$TITLE" --body "$BODY"
+          else
+            gh pr create --draft --base master --head upstream-sync --title "$TITLE" --body "$BODY"
+          fi
+
+      - name: Report merge conflicts via GitHub Issue
+        if: steps.merge.outputs.status == 'conflict'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COUNT: ${{ steps.check.outputs.count }}
+          UPSTREAM_SHA: ${{ steps.check.outputs.upstream_sha }}
+          EP_TASKBAR_TAG: ${{ steps.check.outputs.ep_taskbar_tag }}
+          COMMITS: ${{ steps.check.outputs.commits }}
+          CONFLICTS: ${{ steps.merge.outputs.conflicts }}
+        run: |
+          TITLE="Upstream Auto-Sync: Manual Merge Required (${UPSTREAM_SHA})"
+          BODY=$(printf '### Upstream Sync Conflict Report\n\n`valinet/ExplorerPatcher` has **%s** new commit(s) (HEAD `%s`, latest `ep_taskbar` `%s`) that conflict with fork changes.\n\n#### Conflicting Files\n```text\n%s\n```\n\n#### New Upstream Commits\n```text\n%s\n```\n\nResolve locally with:\n```bash\ngit fetch upstream master\ngit checkout -b upstream-sync master\ngit merge upstream/master\n```\n' \
+            "$COUNT" "$UPSTREAM_SHA" "$EP_TASKBAR_TAG" "$CONFLICTS" "$COMMITS")
+
+          EXISTING=$(gh issue list --state open --search "in:title \"Upstream Auto-Sync: Manual Merge Required\"" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --title "$TITLE" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+
+      - name: Write job summary
+        env:
+          COUNT: ${{ steps.check.outputs.count }}
+          UPSTREAM_SHA: ${{ steps.check.outputs.upstream_sha }}
+          EP_TASKBAR_TAG: ${{ steps.check.outputs.ep_taskbar_tag }}
+          MERGE_STATUS: ${{ steps.merge.outputs.status }}
+        run: |
+          {
+            echo "### Upstream Auto-Sync Summary"
+            echo ""
+            echo "- New upstream commits: \`${COUNT}\` (\`${UPSTREAM_SHA}\`)"
+            echo "- Latest \`ep_taskbar\`: \`${EP_TASKBAR_TAG}\`"
+            echo "- Merge status: \`${MERGE_STATUS:-up-to-date}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

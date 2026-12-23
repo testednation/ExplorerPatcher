@@ -270,6 +270,9 @@
     <ClCompile Include="XPAddressBar.cpp">
       <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="ServerTools.cpp">
+      <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\libs\sws\SimpleWindowSwitcher\sws_def.h" />
@@ -286,6 +289,7 @@
     <ClInclude Include="..\libs\sws\SimpleWindowSwitcher\sws_WindowSwitcherLayoutWindow.h" />
     <ClInclude Include="..\version.h" />
     <ClInclude Include="ArchiveMenu.h" />
+    <ClInclude Include="BuildGuard.h" />
     <ClInclude Include="def.h" />
     <ClInclude Include="dxgi_imp.h" />
     <ClInclude Include="fmemopen.h" />
@@ -302,6 +306,7 @@
     <ClInclude Include="osutility.h" />
     <ClInclude Include="queryversion.h" />
     <ClInclude Include="resource.h" />
+    <ClInclude Include="ServerTools.h" />
     <ClInclude Include="SettingsMonitor.h" />
     <ClInclude Include="StartExperience.h" />
     <ClInclude Include="StartMenu.h" />

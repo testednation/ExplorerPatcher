@@ -71,10 +71,30 @@ def build_symbols_zip(release_dir: Path, out_zip: Path) -> bool:
     return True
 
 
+def build_gpo_zip(repo_root: Path, out_zip: Path) -> bool:
+    gpo_dir = repo_root / "gpo"
+    if not gpo_dir.is_dir():
+        return False
+
+    files_added = 0
+    with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for item in sorted(gpo_dir.rglob("*")):
+            if item.is_file():
+                zf.write(item, item.relative_to(gpo_dir).as_posix())
+                files_added += 1
+
+    if files_added == 0:
+        out_zip.unlink(missing_ok=True)
+        return False
+    print(f"Created {out_zip.name} ({out_zip.stat().st_size:,} bytes, {files_added} files)")
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Package ExplorerPatcher release assets.")
     parser.add_argument("--release-dir", type=Path, default=Path("build/Release"))
-    parser.add_argument("--tag", required=True, help="Release tag name (e.g. 26100.34034.72.1)")
+    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--tag", required=True, help="Release tag name (e.g. 26100.34034.72.2)")
     args = parser.parse_args()
 
     release_dir: Path = args.release_dir
@@ -99,6 +119,10 @@ def main() -> int:
     arm64_zip = release_dir / "ep_binaries_arm64.zip"
     if build_runtime_zip(release_dir, "ARM64", arm64_zip):
         staged.append(arm64_zip)
+
+    gpo_zip = release_dir / "ep_gpo_templates.zip"
+    if build_gpo_zip(args.repo_root, gpo_zip):
+        staged.append(gpo_zip)
 
     sym_zip = release_dir / f"ep_symbols_{args.tag}.zip"
     if build_symbols_zip(release_dir, sym_zip):

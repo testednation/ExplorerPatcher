@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+; ExplorerPatcher Enterprise Windows Server Default Profile
+; Usage: ep_setup.exe /profile windows-server-default.reg
+;
+; Configures:
+;   - Windows 10 (ExplorerPatcher) taskbar
+;   - XP Address Bar docked on taskbar (default browser, Google search, multi-monitor off)
+;   - Windows Server taskbar status badge + Win+Alt+S Admin & RDP quick-launch menu
+;   - RDP low-bandwidth mode (disables taskbar blur/acrylic in RDP sessions)
+;   - Classic XP File Explorer Backspace -> Up one folder
+;   - Automatic update checks disabled (managed deployment)
+
+[HKEY_CURRENT_USER\Software\ExplorerPatcher]
+"OldTaskbar"=dword:00000002
+"XPAddressBar"=dword:00000001
+"XPAddressBarBrowser"=dword:00000000
+"XPAddressBarSearchEngine"=dword:00000000
+"XPAddressBarAlwaysOnTop"=dword:00000001
+"XPAddressBarMultiMonitor"=dword:00000000
+"XPAddressBarDeskBand"=dword:00000000
+"ServerStatusBadge"=dword:00000001
+"ServerRdpLowBandwidth"=dword:00000001
+"XPBackspaceGoesUp"=dword:00000001
+"UpdatePolicy"=dword:00000002

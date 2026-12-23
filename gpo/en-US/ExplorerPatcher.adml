@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           revision="1.0"
+                           schemaVersion="1.0"
+                           xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>ExplorerPatcher Group Policy Templates</displayName>
+  <description>Configure ExplorerPatcher taskbar, XP Address Bar, Windows Server tools, and update behavior via Group Policy.</description>
+  <resources>
+    <stringTable>
+      <string id="SUPPORTED_Windows10AndServer">Windows 10, Windows 11, and Windows Server 2019 / 2022 / 2025 / 2028</string>
+
+      <string id="CAT_ExplorerPatcher">ExplorerPatcher</string>
+      <string id="CAT_XPAddressBar">XP Address Bar</string>
+      <string id="CAT_ServerTools">Windows Server Tools</string>
+
+      <string id="POL_OldTaskbar">Taskbar style</string>
+      <string id="POL_OldTaskbar_Help">Selects the taskbar implementation used by ExplorerPatcher. Requires restarting explorer.exe to take effect.</string>
+      <string id="OPT_Taskbar_Win11">Windows 11 (default)</string>
+      <string id="OPT_Taskbar_Win10">Windows 10</string>
+      <string id="OPT_Taskbar_Win10EP">Windows 10 (ExplorerPatcher)</string>
+
+      <string id="POL_UpdatePolicy">Update check policy</string>
+      <string id="POL_UpdatePolicy_Help">Controls whether ExplorerPatcher checks GitHub Releases for updates automatically.</string>
+      <string id="OPT_Update_Prompt">Prompt before installing</string>
+      <string id="OPT_Update_Notify">Notify when updates are available</string>
+      <string id="OPT_Update_Never">Do not check for updates (recommended for managed servers)</string>
+
+      <string id="POL_XPBackspaceGoesUp">Classic XP Backspace navigates Up in File Explorer</string>
+      <string id="POL_XPBackspaceGoesUp_Help">When enabled, pressing Backspace while browsing a folder in File Explorer navigates up one parent folder level (Alt+Up) instead of Back.</string>
+
+      <string id="POL_XPAddressBar">XP Address Bar mode</string>
+      <string id="POL_XPAddressBar_Help">Controls how the Windows XP-style global Address Bar (Win+Alt+A) is displayed.</string>
+      <string id="OPT_XPAB_Disabled">Disabled</string>
+      <string id="OPT_XPAB_Docked">Docked on Taskbar (Default)</string>
+      <string id="OPT_XPAB_Floating">Floating Bar (Anywhere on Screen)</string>
+      <string id="OPT_XPAB_HotkeyPopup">Hotkey Popup Only (Win+Alt+A)</string>
+
+      <string id="POL_XPAddressBarBrowser">XP Address Bar target browser</string>
+      <string id="POL_XPAddressBarBrowser_Help">Selects which browser opens web URLs and searches entered in the XP Address Bar. Users can still override per-query with prefixes such as edge:, chrome:, ff:, brave:, or inline:.</string>
+      <string id="OPT_Browser_Default">System Default Browser</string>
+      <string id="OPT_Browser_Edge">Microsoft Edge</string>
+      <string id="OPT_Browser_Chrome">Google Chrome</string>
+      <string id="OPT_Browser_Firefox">Mozilla Firefox</string>
+      <string id="OPT_Browser_Brave">Brave</string>
+      <string id="OPT_Browser_Inline">Inline WebView2 Quick Browser Drawer</string>
+
+      <string id="POL_XPAddressBarSearchEngine">XP Address Bar default search engine</string>
+      <string id="POL_XPAddressBarSearchEngine_Help">Selects the search engine used when non-URL search queries are entered into the XP Address Bar.</string>
+      <string id="OPT_Search_Google">Google</string>
+      <string id="OPT_Search_DuckDuckGo">DuckDuckGo</string>
+      <string id="OPT_Search_Bing">Bing</string>
+      <string id="OPT_Search_DirectOnly">Direct Open Only (No Web Search)</string>
+
+      <string id="POL_XPAddressBarAlwaysOnTop">Keep floating XP Address Bar always on top</string>
+      <string id="POL_XPAddressBarAlwaysOnTop_Help">Keeps the floating XP Address Bar above normal application windows when in Floating mode.</string>
+
+      <string id="POL_XPAddressBarMultiMonitor">Mirror XP Address Bar on secondary monitor taskbars</string>
+      <string id="POL_XPAddressBarMultiMonitor_Help">Displays docked XP Address Bar mirrors on secondary monitor taskbars when using Docked mode.</string>
+
+      <string id="POL_XPAddressBarDeskBand">Register XP Address Bar as native COM Taskbar Toolbar (DeskBand)</string>
+      <string id="POL_XPAddressBarDeskBand_Help">Registers the per-user COM IDeskBand CLSID so the XP Address Bar can also be enabled from classic Taskbar -> Toolbars menus.</string>
+
+      <string id="POL_ServerStatusBadge">Windows Server taskbar status badge</string>
+      <string id="POL_ServerStatusBadge_Help">Displays a compact taskbar badge showing hostname, primary IPv4 address, CPU/RAM usage, and OS build. Clicking the badge or pressing Win+Alt+S opens the Server Admin &amp; RDP Quick-Launch menu.</string>
+      <string id="OPT_Badge_Disabled">Disabled</string>
+      <string id="OPT_Badge_AutoServer">Auto on Windows Server (Default)</string>
+      <string id="OPT_Badge_Always">Always Show (Server &amp; Desktop)</string>
+
+      <string id="POL_ServerRdpLowBandwidth">RDP low-bandwidth mode</string>
+      <string id="POL_ServerRdpLowBandwidth_Help">Automatically disables taskbar acrylic/blur effects during Remote Desktop (RDP) sessions to reduce bandwidth and improve responsiveness.</string>
+    </stringTable>
+
+    <presentationTable>
+      <presentation id="POL_OldTaskbar">
+        <dropdownList refId="ELEM_OldTaskbar" defaultItem="2">Taskbar style:</dropdownList>
+      </presentation>
+      <presentation id="POL_UpdatePolicy">
+        <dropdownList refId="ELEM_UpdatePolicy" defaultItem="2">Update check policy:</dropdownList>
+      </presentation>
+      <presentation id="POL_XPAddressBar">
+        <dropdownList refId="ELEM_XPAddressBar" defaultItem="1">XP Address Bar mode:</dropdownList>
+      </presentation>
+      <presentation id="POL_XPAddressBarBrowser">
+        <dropdownList refId="ELEM_XPAddressBarBrowser" defaultItem="0">Open URLs in:</dropdownList>
+      </presentation>
+      <presentation id="POL_XPAddressBarSearchEngine">
+        <dropdownList refId="ELEM_XPAddressBarSearchEngine" defaultItem="0">Default search engine:</dropdownList>
+      </presentation>
+      <presentation id="POL_ServerStatusBadge">
+        <dropdownList refId="ELEM_ServerStatusBadge" defaultItem="1">Server status badge visibility:</dropdownList>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

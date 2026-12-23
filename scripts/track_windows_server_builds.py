@@ -579,6 +579,58 @@ def render_markdown(state: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _extract_ubr(build_str: str) -> int | None:
+    m = re.match(r"^\d+\.(\d+)", (build_str or "").strip())
+    return int(m.group(1)) if m else None
+
+
+def _extract_major(build_str: str) -> int | None:
+    m = re.match(r"^(\d+)", (build_str or "").strip())
+    return int(m.group(1)) if m else None
+
+
+def sync_build_guard_header(repo_root: Path, state: dict[str, Any]) -> bool:
+    """Keep verified ceilings in ExplorerPatcher/BuildGuard.h aligned with tracked builds."""
+    header_path = repo_root / "ExplorerPatcher" / "BuildGuard.h"
+    if not header_path.is_file():
+        return False
+
+    ws = state.get("windows_server", {})
+    ip = state.get("insider_previews", {})
+
+    replacements: dict[str, int] = {}
+    for key, macro in (
+        ("windows_server_2025", "EP_BG_SERVER2025_UBR"),
+        ("windows_server_2022", "EP_BG_SERVER2022_UBR"),
+        ("windows_server_2019", "EP_BG_SERVER2019_UBR"),
+    ):
+        ubr = _extract_ubr(ws.get(key, {}).get("latest_build", ""))
+        if ubr is not None:
+            replacements[macro] = ubr
+
+    max_vnext = 0
+    for entry in ip.values():
+        maj = _extract_major(entry.get("latest_build", ""))
+        if maj is not None and maj >= 29000 and maj > max_vnext:
+            max_vnext = maj
+    if max_vnext:
+        replacements["EP_BG_SERVER2028_BUILD"] = max_vnext
+
+    text = header_path.read_text(encoding="utf-8")
+    updated = text
+    for macro, val in replacements.items():
+        pattern = re.compile(rf"^(#define\s+{macro}\s+)(\d+)u(.*)$", re.MULTILINE)
+        def _sub(match: re.Match[str], new_val: int = val) -> str:
+            cur_val = int(match.group(2))
+            return f"{match.group(1)}{max(cur_val, new_val)}u{match.group(3)}"
+        updated = pattern.sub(_sub, updated)
+
+    if updated != text:
+        header_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Track changing Windows Server and ExplorerPatcher builds.")
     parser.add_argument(
@@ -591,6 +643,11 @@ def main() -> int:
         "--check",
         action="store_true",
         help="Check for changes without modifying files (exits 2 if changes are detected).",
+    )
+    parser.add_argument(
+        "--sync-build-guard",
+        action="store_true",
+        help="Update verified build ceilings in ExplorerPatcher/BuildGuard.h when newer builds are tracked.",
     )
     parser.add_argument(
         "--github-output",
@@ -699,6 +756,10 @@ def main() -> int:
     if changed:
         json_path.write_text(json.dumps(new_state, indent=2) + "\n", encoding="utf-8")
         md_path.write_text(render_markdown(new_state), encoding="utf-8")
+
+    if args.sync_build_guard:
+        if sync_build_guard_header(repo_root, new_state):
+            print("Updated ExplorerPatcher/BuildGuard.h verified build ceilings.")
 
     return 0
 

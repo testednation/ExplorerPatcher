@@ -37,6 +37,7 @@
 #if WITH_MAIN_PATCHER
 #include "../ep_weather_host/ep_weather_host_h.h"
 #include "XPAddressBar.h"
+#include "ServerTools.h"
 IEPWeather* epw = NULL;
 CRITICAL_SECTION lock_epw;
 int prev_total_h = 0;
@@ -6412,6 +6413,7 @@ void WINAPI LoadSettings(LPARAM lParam)
 
 #if WITH_MAIN_PATCHER
         XPAddressBar_ReloadSettings();
+        ServerTools_ReloadSettings();
 
         EnterCriticalSection(&lock_epw);
 
@@ -12050,6 +12052,7 @@ DWORD Inject(BOOL bIsExplorer)
 
     CreateThread(NULL, 0, CheckForUpdatesThread, 5000, 0, NULL);
     XPAddressBar_Start();
+    ServerTools_Start();
 
 
 
@@ -14101,6 +14104,13 @@ HRESULT WINAPI _DllGetClassObject(
     LPVOID* ppv
 )
 {
+#if WITH_MAIN_PATCHER
+    HRESULT hrBand = XPAddressBarDeskBand_GetClassObject(rclsid, riid, ppv);
+    if (hrBand != CLASS_E_CLASSNOTAVAILABLE)
+    {
+        return hrBand;
+    }
+#endif
     return EntryPoint(DLL_INJECTION_METHOD_COM);
 }
 
@@ -14132,5 +14142,15 @@ __declspec(dllexport) int ZZGUI(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLin
     // Forward to ep_gui.dll
     LaunchPropertiesGUI(hModule);
     return 0;
+}
+
+__declspec(dllexport) void CALLBACK ZZExportDiagnostics(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    ServerTools_ExportDiagnosticsBundle(hWnd);
+}
+
+__declspec(dllexport) void CALLBACK ZZSetupQuickLaunch(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    ServerTools_SetupClassicQuickLaunch(hWnd);
 }
 #endif
