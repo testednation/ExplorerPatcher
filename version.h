@@ -1,8 +1,8 @@
 #define VER_MAJOR 26100
-#define VER_MINOR 9711
-#define VER_BUILD_HI    71
-#define VER_BUILD_LO 3
-#define VER_FLAGS   VS_FF_PRERELEASE
+#define VER_MINOR 34034
+#define VER_BUILD_HI    72
+#define VER_BUILD_LO 1
+#define VER_FLAGS   0
 
 
 // The Binary form of the version numbers

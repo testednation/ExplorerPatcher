@@ -1,6 +1,24 @@
 # Explorer Patcher Change log
 
-This document includes the same release notes as in the [Releases](https://github.com/valinet/ExplorerPatcher/releases) section on GitHub.
+This document includes the same release notes as in the [Releases](https://github.com/testednation/ExplorerPatcher/releases) section on GitHub.
+
+## 26100.34034.72
+
+Updated for latest Windows Server builds: Windows Server 2025 (`26100.34034` / `KB5143580`), Windows Server 2028 / vNext (`29716.1001` / `29728.1002`), Windows Server 2022 (`20348.6019` / `KB5143584`), and Windows Server 2019 (`17763.9625` / `KB5143582`).
+
+##### 1
+
+* **New: Windows XP-style Global Address Bar (`XPAddressBar`)** available anywhere in Windows:
+  * Docked on the taskbar beside the system tray by default (works on both Windows 10 (EP) and Windows 11 taskbars), with optional draggable **Floating Bar** mode and **Hotkey Popup** mode.
+  * Global hotkey **`Win+Alt+A`** (automatic fallback `Ctrl+Alt+A`) brings focus to the Address Bar from any application anywhere in Windows.
+  * Launches web URLs (`https://...`, bare domains like `github.com`, `localhost:3000`, IPs) and web searches directly in your default browser, plus local paths (`C:\...`, `\\server\share`, `%USERPROFILE%`) and commands (`notepad`, `cmd`, `ms-settings:...`) via ShellExecute.
+  * Includes classic Windows XP `Address` label, grip handle, green-arrow `Go` button, `SHAutoComplete` URL/filesystem autocomplete, persistent MRU dropdown history, dark/light theme support, and live settings in ExplorerPatcher Properties (Taskbar tab) and right-click menu.
+* **Latest Windows Server Support & Accurate OS Detection:**
+  * Added pure-NTDLL Windows Server detection (`IsWindowsServer`, `IsWindowsServer2022`, `IsWindowsServer2025`, `IsWindowsServer2028OrHigher`, `GetWindowsVersionDisplayName`) so startup logs and Properties → About accurately report `Windows Server 2028`, `Windows Server 2025`, `Windows Server 23H2`, `Windows Server 2022`, `Windows Server 2019`, and `Windows Server 2016`.
+  * Updated CI from deprecated `windows-2025-vs2026` to `windows-2025` (`10.0.26100.34034`) and logged runner OS/MSBuild metadata on every build.
+* **Automated Changing-Build Tracking:**
+  * Added `scripts/track_windows_server_builds.py`, `windows-server-builds.json`, `WINDOWS_SERVER_BUILDS.md`, and daily scheduled GitHub Actions workflow `.github/workflows/track-windows-server-builds.yml` to continuously track Microsoft Learn Windows Server releases, Flight Hub Insider/Server 2028 builds, GitHub runner images, and upstream `valinet/ExplorerPatcher` / `ep_taskbar` updates.
+* Pointed built-in update checks and generated release notes to `testednation/ExplorerPatcher`.
 
 ## 26100.9711.71
 

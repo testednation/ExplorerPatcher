@@ -267,6 +267,9 @@
     <ClCompile Include="utility.c">
       <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="XPAddressBar.cpp">
+      <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\libs\sws\SimpleWindowSwitcher\sws_def.h" />
@@ -307,6 +310,7 @@
     <ClInclude Include="TaskbarCenter.h" />
     <ClInclude Include="updates.h" />
     <ClInclude Include="utility.h" />
+    <ClInclude Include="XPAddressBar.h" />
     <ClInclude Include="inc\ClassicWinRtForwardDecl.h" />
     <ClInclude Include="inc\ContainerPolicies.h" />
     <ClInclude Include="inc\memsafe.h" />
