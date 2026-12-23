@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "last_checked_utc": "2026-12-23T04:18:50Z",
+  "last_changed_utc": "2026-12-23T04:18:50Z",
+  "sources": {
+    "windows_server_release_info": "https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info",
+    "windows_insider_flight_hub": "https://learn.microsoft.com/en-us/windows-insider/flight-hub/",
+    "github_runner_images": "https://github.com/actions/runner-images",
+    "upstream_explorerpatcher": "https://github.com/valinet/ExplorerPatcher",
+    "ep_taskbar_releases": "https://github.com/ExplorerPatcher/ep_taskbar_releases"
+  },
+  "windows_server": {
+    "windows_server_2025": {
+      "name": "Windows Server 2025",
+      "major_build": 26100,
+      "latest_build": "26100.34034",
+      "latest_kb": "KB5143580",
+      "latest_update_type": "2026-12 OOB",
+      "latest_date": "2026-12-10",
+      "servicing_option": "Long-Term Servicing Channel (LTSC)",
+      "mainstream_support_end": "2029-11-13",
+      "extended_support_end": "2034-11-14",
+      "taskbar_dll": "ep_taskbar.ge.dll",
+      "recent_builds": [
+        {
+          "build": "26100.34034",
+          "update_type": "2026-12 OOB",
+          "availability_date": "2026-12-10",
+          "kb": "KB5143580"
+        },
+        {
+          "build": "26100.34029",
+          "update_type": "2026-12 B",
+          "availability_date": "2026-12-08",
+          "kb": "KB5134635"
+        },
+        {
+          "build": "26100.33828",
+          "update_type": "2026-11 OOB",
+          "availability_date": "2026-11-13",
+          "kb": "KB5136489"
+        },
+        {
+          "build": "26100.33822",
+          "update_type": "2026-11 B",
+          "availability_date": "2026-11-10",
+          "kb": "KB5131080"
+        },
+        {
+          "build": "26100.33674",
+          "update_type": "2026-10 OOB",
+          "availability_date": "2026-10-26",
+          "kb": "KB5134137"
+        }
+      ],
+      "latest_hotpatch": {
+        "build": "26100.33917",
+        "type": "Hotpatch",
+        "availability_date": "2026-12-08",
+        "kb": "KB5134633"
+      }
+    },
+    "windows_server_2022": {
+      "name": "Windows Server 2022",
+      "major_build": 20348,
+      "latest_build": "20348.6019",
+      "latest_kb": "KB5143584",
+      "latest_update_type": "2026-12 OOB",
+      "latest_date": "2026-12-10",
+      "servicing_option": "Long-Term Servicing Channel (LTSC)",
+      "mainstream_support_end": "End of updates",
+      "extended_support_end": "2031-10-14",
+      "taskbar_dll": "ep_taskbar.fe.dll",
+      "recent_builds": [
+        {
+          "build": "20348.6019",
+          "update_type": "2026-12 OOB",
+          "availability_date": "2026-12-10",
+          "kb": "KB5143584"
+        },
+        {
+          "build": "20348.6016",
+          "update_type": "2026-12 B",
+          "availability_date": "2026-12-08",
+          "kb": "KB5133464"
+        },
+        {
+          "build": "20348.5873",
+          "update_type": "2026-11 OOB",
+          "availability_date": "2026-11-13",
+          "kb": "KB5136487"
+        },
+        {
+          "build": "20348.5870",
+          "update_type": "2026-11 B",
+          "availability_date": "2026-11-10",
+          "kb": "KB5131090"
+        },
+        {
+          "build": "20348.5773",
+          "update_type": "2026-10 OOB",
+          "availability_date": "2026-10-26",
+          "kb": "KB5134140"
+        }
+      ],
+      "latest_hotpatch": {
+        "build": "20348.6016",
+        "type": "Baseline (Restart)",
+        "availability_date": "2026-12-08",
+        "kb": "KB5133464"
+      }
+    },
+    "windows_server_2019": {
+      "name": "Windows Server 2019 (version 1809)",
+      "major_build": 17763,
+      "latest_build": "17763.9625",
+      "latest_kb": "KB5143582",
+      "latest_update_type": "2026-12 OOB",
+      "latest_date": "2026-12-10",
+      "servicing_option": "Long-Term Servicing Channel (LTSC)",
+      "mainstream_support_end": "End of updates",
+      "extended_support_end": "2029-01-09",
+      "taskbar_dll": "ep_taskbar.rs2.dll",
+      "recent_builds": [
+        {
+          "build": "17763.9625",
+          "update_type": "2026-12 OOB",
+          "availability_date": "2026-12-10",
+          "kb": "KB5143582"
+        },
+        {
+          "build": "17763.9623",
+          "update_type": "2026-12 B",
+          "availability_date": "2026-12-08",
+          "kb": "KB5134640"
+        },
+        {
+          "build": "17763.9488",
+          "update_type": "2026-11 OOB",
+          "availability_date": "2026-11-13",
+          "kb": "KB5136490"
+        },
+        {
+          "build": "17763.9487",
+          "update_type": "2026-11 B",
+          "availability_date": "2026-11-10",
+          "kb": "KB5131085"
+        },
+        {
+          "build": "17763.9378",
+          "update_type": "2026-10 OOB",
+          "availability_date": "2026-10-26",
+          "kb": "KB5134124"
+        }
+      ]
+    },
+    "windows_server_2016": {
+      "name": "Windows Server 2016 (version 1607)",
+      "major_build": 14393,
+      "latest_build": "14393.9784",
+      "latest_kb": "KB5143581",
+      "latest_update_type": "2026-12 OOB",
+      "latest_date": "2026-12-10",
+      "servicing_option": "Long-Term Servicing Branch (LTSB)",
+      "mainstream_support_end": "End of updates",
+      "extended_support_end": "2027-01-12",
+      "taskbar_dll": "unsupported (<15063)",
+      "recent_builds": [
+        {
+          "build": "14393.9784",
+          "update_type": "2026-12 OOB",
+          "availability_date": "2026-12-10",
+          "kb": "KB5143581"
+        },
+        {
+          "build": "14393.9782",
+          "update_type": "2026-12 B",
+          "availability_date": "2026-12-08",
+          "kb": "KB5134786"
+        },
+        {
+          "build": "14393.9688",
+          "update_type": "2026-11 B",
+          "availability_date": "2026-11-10",
+          "kb": "KB5131291"
+        },
+        {
+          "build": "14393.9615",
+          "update_type": "2026-10 OOB",
+          "availability_date": "2026-10-26",
+          "kb": "KB5134123"
+        },
+        {
+          "build": "14393.9612",
+          "update_type": "2026-10 B",
+          "availability_date": "2026-10-13",
+          "kb": "KB5126868"
+        }
+      ]
+    }
+  },
+  "insider_previews": {
+    "windows_11_future_platforms": {
+      "branch": "Windows 11, Future Platforms",
+      "latest_build": "29728.1002",
+      "channel": "Experimental (Future Platforms)",
+      "release_date": "12/14/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    "windows_11_version_26h2": {
+      "branch": "Windows 11, version 26H2",
+      "latest_build": "26340.10280",
+      "channel": "Experimental",
+      "release_date": "12/16/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    "windows_11_version_26h1": {
+      "branch": "Windows 11, version 26H1",
+      "latest_build": "28120.3816",
+      "channel": "Experimental (26H1)",
+      "release_date": "12/21/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    "windows_11_version_25h2": {
+      "branch": "Windows 11, version 25H2",
+      "latest_build": "26200.10066",
+      "channel": "RP",
+      "release_date": "11/13/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    "windows_11_version_24h2": {
+      "branch": "Windows 11, version 24H2",
+      "latest_build": "26100.8968",
+      "channel": "RP",
+      "release_date": "7/20/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    }
+  },
+  "github_runners": {
+    "windows-2025 (VS 2026)": {
+      "os_version": "10.0.26100 Build 34034",
+      "os_build": "26100.34034",
+      "image_version": "20261213.340.1",
+      "visual_studio": "Visual Studio Enterprise 2026 (18.13.12503.80)",
+      "source_readme": "https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-VS2026-Readme.md"
+    },
+    "windows-2025 (base)": {
+      "os_version": "10.0.26100 Build 34034",
+      "os_build": "26100.34034",
+      "image_version": "20261213.363.1",
+      "visual_studio": "Visual Studio Enterprise 2022 (17.14.37930.15)",
+      "source_readme": "https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md"
+    },
+    "windows-2022": {
+      "os_version": "10.0.20348 Build 6019",
+      "os_build": "20348.6019",
+      "image_version": "20261213.394.1",
+      "visual_studio": "Visual Studio Enterprise 2022 (17.14.37930.15)",
+      "source_readme": "https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md"
+    }
+  },
+  "upstream": {
+    "upstream_repo": "valinet/ExplorerPatcher",
+    "latest_release_tag": "26100.9711.71.3",
+    "latest_release_published_at": "2026-11-20T10:37:08Z",
+    "head_commit_sha": "7f9e2b600e87",
+    "head_commit_date": "2026-11-20T10:39:44Z",
+    "head_commit_message": "[skip ci] docs: update CHANGELOG.md",
+    "ep_taskbar_latest_tag": "v1.0.5.0",
+    "ep_taskbar_published_at": "2026-11-15T05:35:47Z"
+  },
+  "upstream_changelog_tested_builds": [
+    "22621.4317",
+    "22631.7652",
+    "26100.8037",
+    "26300.9711",
+    "26340.9767",
+    "26100.33650",
+    "28000.3231",
+    "28120.3302",
+    "29695.1001",
+    "29698.1000"
+  ],
+  "change_history": [
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "windows_server",
+      "target": "Windows Server 2025",
+      "previous": "(initial)",
+      "current": "26100.34034",
+      "kb": "KB5143580",
+      "release_date": "2026-12-10",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "windows_server_hotpatch",
+      "target": "Windows Server 2025 (Hotpatch)",
+      "previous": "(initial)",
+      "current": "26100.33917",
+      "kb": "KB5134633",
+      "release_date": "2026-12-08",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "windows_server",
+      "target": "Windows Server 2022",
+      "previous": "(initial)",
+      "current": "20348.6019",
+      "kb": "KB5143584",
+      "release_date": "2026-12-10",
+      "taskbar_dll": "ep_taskbar.fe.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "windows_server_hotpatch",
+      "target": "Windows Server 2022 (Hotpatch)",
+      "previous": "(initial)",
+      "current": "20348.6016",
+      "kb": "KB5133464",
+      "release_date": "2026-12-08",
+      "taskbar_dll": "ep_taskbar.fe.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "windows_server",
+      "target": "Windows Server 2019 (version 1809)",
+      "previous": "(initial)",
+      "current": "17763.9625",
+      "kb": "KB5143582",
+      "release_date": "2026-12-10",
+      "taskbar_dll": "ep_taskbar.rs2.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "windows_server",
+      "target": "Windows Server 2016 (version 1607)",
+      "previous": "(initial)",
+      "current": "14393.9784",
+      "kb": "KB5143581",
+      "release_date": "2026-12-10",
+      "taskbar_dll": "unsupported (<15063)"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "insider_preview",
+      "target": "Windows 11, Future Platforms",
+      "previous": "(initial)",
+      "current": "29728.1002",
+      "kb": "Experimental (Future Platforms)",
+      "release_date": "12/14/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "insider_preview",
+      "target": "Windows 11, version 26H2",
+      "previous": "(initial)",
+      "current": "26340.10280",
+      "kb": "Experimental",
+      "release_date": "12/16/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "insider_preview",
+      "target": "Windows 11, version 26H1",
+      "previous": "(initial)",
+      "current": "28120.3816",
+      "kb": "Experimental (26H1)",
+      "release_date": "12/21/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "insider_preview",
+      "target": "Windows 11, version 25H2",
+      "previous": "(initial)",
+      "current": "26200.10066",
+      "kb": "RP",
+      "release_date": "11/13/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "insider_preview",
+      "target": "Windows 11, version 24H2",
+      "previous": "(initial)",
+      "current": "26100.8968",
+      "kb": "RP",
+      "release_date": "7/20/2026",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "github_runner",
+      "target": "Runner windows-2025 (VS 2026)",
+      "previous": "(initial)",
+      "current": "26100.34034 (20261213.340.1)",
+      "kb": "Visual Studio Enterprise 2026 (18.13.12503.80)",
+      "release_date": "",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "github_runner",
+      "target": "Runner windows-2025 (base)",
+      "previous": "(initial)",
+      "current": "26100.34034 (20261213.363.1)",
+      "kb": "Visual Studio Enterprise 2022 (17.14.37930.15)",
+      "release_date": "",
+      "taskbar_dll": "ep_taskbar.ge.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "github_runner",
+      "target": "Runner windows-2022",
+      "previous": "(initial)",
+      "current": "20348.6019 (20261213.394.1)",
+      "kb": "Visual Studio Enterprise 2022 (17.14.37930.15)",
+      "release_date": "",
+      "taskbar_dll": "ep_taskbar.fe.dll"
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "upstream",
+      "target": "valinet/ExplorerPatcher release",
+      "previous": "(initial)",
+      "current": "26100.9711.71.3",
+      "kb": "",
+      "release_date": "",
+      "taskbar_dll": ""
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "upstream",
+      "target": "valinet/ExplorerPatcher master HEAD",
+      "previous": "(initial)",
+      "current": "7f9e2b600e87",
+      "kb": "",
+      "release_date": "",
+      "taskbar_dll": ""
+    },
+    {
+      "detected_at": "2026-12-23T04:18:50Z",
+      "category": "upstream",
+      "target": "ExplorerPatcher/ep_taskbar_releases",
+      "previous": "(initial)",
+      "current": "v1.0.5.0",
+      "kb": "",
+      "release_date": "",
+      "taskbar_dll": ""
+    }
+  ]
+}
