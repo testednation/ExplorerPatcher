@@ -24,8 +24,9 @@ This fork of [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatche
 
 ## How to Install
 
-1. Download the latest setup program from the [Releases page](https://github.com/testednation/ExplorerPatcher/releases/latest):
-   * Choose `ep_setup.exe` for Intel/AMD (x64) systems, or `ep_setup_arm64.exe` for ARM64 systems.
+1. Download the latest setup program or standalone binary archive from the [Releases page](https://github.com/testednation/ExplorerPatcher/releases/latest):
+   * **Installers:** `ep_setup.exe` (x64) or `ep_setup_arm64.exe` (ARM64).
+   * **Portable Binaries:** `ep_binaries_x64.zip` (x64 + IA-32 DLLs/EXEs) or `ep_binaries_arm64.zip` (ARM64 + IA-32 DLLs/EXEs), plus `ep_symbols_<version>.zip` and `SHA256SUMS.txt`.
 2. Run the installer. It will prompt for elevation, briefly restart `explorer.exe`, and install ExplorerPatcher.
 3. Right-click the taskbar and choose **Properties**:
    * **Taskbar**: Configure Taskbar style and **XP Address Bar** (`Docked on Taskbar`, `Floating Bar`, `Hotkey Popup Only (Win+Alt+A)`, or `Disabled`), plus default browser search engine and Always on Top.

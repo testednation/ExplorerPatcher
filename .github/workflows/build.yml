@@ -17,6 +17,9 @@ on:
       config:
         description: 'Configuration'
         required: false
+      release_tag:
+        description: 'Optional existing/new release tag to publish assets to'
+        required: false
 
 env:
   BUILD_CONFIGURATION: ${{ github.event.inputs.config || 'Release' }}
@@ -80,6 +83,18 @@ jobs:
         shell: bash
         run: |
           echo "sha_short=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "release_tag=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+            echo "should_release=true" >> $GITHUB_OUTPUT
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && -n "${INPUT_RELEASE_TAG}" ]]; then
+            echo "release_tag=${INPUT_RELEASE_TAG}" >> $GITHUB_OUTPUT
+            echo "should_release=true" >> $GITHUB_OUTPUT
+          else
+            echo "release_tag=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+            echo "should_release=false" >> $GITHUB_OUTPUT
+          fi
+        env:
+          INPUT_RELEASE_TAG: ${{ github.event.inputs.release_tag }}
 
       - name: Enable SimpleWindowSwitcher support for newer Windows SDKs
         shell: cmd
@@ -183,23 +198,17 @@ jobs:
             build/Release/
           if-no-files-found: error
 
-      # build/Release/x64/ep_setup.exe -> build/Release/ep_setup.exe
-      # build/Release/ARM64/ep_setup.exe -> build/Release/ep_setup_arm64.exe
+      # Stage installers, portable binary archives, debug symbols, and SHA256SUMS
       - name: Stage files for release
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: steps.vars.outputs.should_release == 'true'
         shell: bash
         run: |
-          if [ -d "build/Release/x64" ] && ls build/Release/x64/ep_setup.exe 1> /dev/null 2>&1; then
-            cp build/Release/x64/ep_setup.exe build/Release/ep_setup.exe
-          fi
-          if [ -d "build/Release/ARM64" ] && ls build/Release/ARM64/ep_setup.exe 1> /dev/null 2>&1; then
-            cp build/Release/ARM64/ep_setup.exe build/Release/ep_setup_arm64.exe
-          fi
+          python scripts/package_release_binaries.py --release-dir build/Release --tag "${{ steps.vars.outputs.release_tag }}"
 
       - name: Generate release name
         shell: bash
         working-directory: build/Release/x64
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: steps.vars.outputs.should_release == 'true'
         run: |
           echo "data=$(./ep_generate_release_name.exe)" >> $GITHUB_OUTPUT
         id: release_name
@@ -207,10 +216,10 @@ jobs:
       - name: Generate release notes
         shell: bash
         working-directory: build/Release/x64
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: steps.vars.outputs.should_release == 'true'
         run: |
           echo "data<<EP_RELEASE_DESCRIPTION_DELIM" >> $GITHUB_OUTPUT
-          echo "$(./ep_generate_release_description.exe ${STEPS_VARS_OUTPUTS_SHA_SHORT} ${{ github.ref_type }} ${{ github.ref_name }} ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_OUTPUT
+          echo "$(./ep_generate_release_description.exe ${STEPS_VARS_OUTPUTS_SHA_SHORT} tag ${{ steps.vars.outputs.release_tag }} ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_OUTPUT
           echo "EP_RELEASE_DESCRIPTION_DELIM" >> $GITHUB_OUTPUT
         id: release_description
         env:
@@ -224,7 +233,7 @@ jobs:
           draft: false
           prerelease: ${{ !startsWith(github.event.head_commit.message, 'rel_') }}
           name: ${{ steps.release_name.outputs.data }}
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.vars.outputs.release_tag }}
           body: ${{ steps.release_description.outputs.data }}
           files: |
             build/Release/ep_setup.exe
@@ -233,15 +242,19 @@ jobs:
 
       - name: Create/update release (forks)
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
-        if: github.repository_owner != 'valinet' && github.event_name == 'push' && github.ref_type == 'tag'
+        if: github.repository_owner != 'valinet' && steps.vars.outputs.should_release == 'true'
         id: create_release_fork
         with:
           draft: false
-          prerelease: ${{ !startsWith(github.event.head_commit.message, 'rel_') }}
+          prerelease: ${{ github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'rel_') }}
           name: ${{ steps.release_name.outputs.data }}
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.vars.outputs.release_tag }}
           body: ${{ steps.release_description.outputs.data }}
           files: |
             build/Release/ep_setup.exe
             build/Release/ep_setup_arm64.exe
+            build/Release/ep_binaries_x64.zip
+            build/Release/ep_binaries_arm64.zip
+            build/Release/ep_symbols_${{ steps.vars.outputs.release_tag }}.zip
+            build/Release/SHA256SUMS.txt
           token: ${{ secrets.GITHUB_TOKEN }}
