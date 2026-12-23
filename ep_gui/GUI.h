@@ -25,6 +25,7 @@ processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 #include "../ExplorerPatcher/fmemopen.h"
 #include "../ExplorerPatcher/Localization.h"
 #include "../ExplorerPatcher/utility.h"
+#include "../ExplorerPatcher/BuildGuard.h"
 #include "ep_weather.h"
 #include "ep_weather_host_h.h"
 

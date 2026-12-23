@@ -20,6 +20,27 @@ Updated for latest Windows Server builds: Windows Server 2025 (`26100.34034` / `
   * Added `scripts/track_windows_server_builds.py`, `windows-server-builds.json`, `WINDOWS_SERVER_BUILDS.md`, and daily scheduled GitHub Actions workflow `.github/workflows/track-windows-server-builds.yml` to continuously track Microsoft Learn Windows Server releases, Flight Hub Insider/Server 2028 builds, GitHub runner images, and upstream `valinet/ExplorerPatcher` / `ep_taskbar` updates.
 * Pointed built-in update checks and generated release notes to `testednation/ExplorerPatcher`.
 
+##### 2
+
+* **XP Address Bar v2 (Global Browser & Command Bar):**
+  * **Embedded WebView2 Inline Quick-Browser Drawer:** Open URLs or searches directly in a sleek popup drawer attached to the XP Address Bar (via `inline:<url>` prefix or setting `XPAddressBarBrowser = 5`, with Back/Forward/Reload/Open-in-External-Browser toolbar). Dynamically loads `WebView2Loader.dll` with automatic fallback to external browser if WebView2 Runtime is absent.
+  * **Built-in & Custom `!bangs`:** Type `!gh <query>`, `!ms <query>`, `!kb <KB/query>`, `!yt <query>`, `!rdp <host>`, `!ssh <host>`, or `!ping <host>` right from the taskbar; define custom bangs as `REG_SZ` values (`%s` placeholder) under `HKCU\Software\ExplorerPatcher\XPAddressBarBangs`.
+  * **Browser Picker & Per-Query Prefix Routing:** Pick default target browser (`System Default`, `Edge`, `Chrome`, `Firefox`, `Brave`, or `Inline WebView2`) in Properties or context menu, and override per query with `edge:`, `chrome:`, `ff:`, `brave:`, or `inline:`.
+  * **Elevated Execution (`Ctrl+Shift+Enter`):** Press `Ctrl+Shift+Enter` in the Address Bar to launch any command, path, or tool elevated (`runas`).
+  * **Live Resizing, Multi-Monitor Mirroring & COM DeskBand:** Drag the left edge of the docked Address Bar to resize width (persisted to registry), mirror docked Address Bars onto secondary monitor taskbars (`XPAddressBarMultiMonitor`), and optionally register as a native COM `IDeskBand` (`XPAddressBarDeskBand`, CLSID `{E9A3F4B2-7C81-4D5A-9B12-6F0E8D4C2A19}`).
+* **Windows Server Administrator Tools & Enterprise Deployment:**
+  * **Taskbar Server Status Badge & `Win+Alt+S` Admin / RDP Quick-Launch Menu:** Compact non-overlapping taskbar status pill (`HOSTNAME | IPv4 | CPU% RAM% | Build`, auto-enabled on Windows Server or toggleable everywhere via `ServerStatusBadge`). Click the badge or press **`Win+Alt+S`** for one-click Server Manager, Services, Event Viewer, Task Manager, Computer Management, Hyper-V Manager, Admin PowerShell/Terminal, Network Connections, and dynamic recent Remote Desktop (`mstsc`) hosts.
+  * **RDP Low-Bandwidth Mode (`ServerRdpLowBandwidth`):** Automatically detects Remote Desktop sessions (`SM_REMOTESESSION`) and disables taskbar acrylic/blur effects to reduce bandwidth and latency.
+  * **Group Policy ADMX/ADML Templates & Silent Profile Deployment:** Added `gpo/ExplorerPatcher.admx`, `gpo/en-US/ExplorerPatcher.adml`, and `gpo/profiles/windows-server-default.reg` (packaged as `ep_gpo_templates.zip` on GitHub Releases), plus `ep_setup.exe /profile <file.reg>` for unattended enterprise deployment.
+* **Changing-Build Safety & Automation:**
+  * **Build Guard (`ExplorerPatcher/BuildGuard.h`):** Displays live verified-build status (`%BUILDGUARDSTRING%`) in Properties → About and startup logs, warning when running on a newer untested Windows Server or Insider build; synced with `scripts/track_windows_server_builds.py --sync-build-guard`.
+  * **One-Click Diagnostics Bundle Export:** Added **Export diagnostics bundle to Desktop** in Properties → Settings and Uninstall (and `rundll32 ExplorerPatcher.<arch>.dll,ZZExportDiagnostics`) creating a timestamped `.zip` with OS/build details, Build Guard status, ExplorerPatcher registry settings, loaded DLL versions, and recent Event Viewer Explorer errors.
+  * **Automated Upstream Sync Workflow:** Added `.github/workflows/upstream-sync.yml` to check `valinet/ExplorerPatcher` daily and open a draft PR (or conflict report issue) when new upstream commits arrive.
+* **Classic XP / Win7 Shell Additions:**
+  * **Classic XP Quick Launch Setup:** One-click **Setup Classic XP Quick Launch toolbar folder** in Properties → Taskbar (and `ZZSetupQuickLaunch`) creates `%APPDATA%\Microsoft\Internet Explorer\Quick Launch` with `Show Desktop.scf` and classic shortcuts.
+  * **Classic XP File Explorer `Backspace` -> Go Up (`XPBackspaceGoesUp`):** Restores Windows XP behavior where pressing `Backspace` in File Explorer's folder list navigates up one parent folder (`Alt+Up`) instead of Back.
+* **Release Packaging:** Added `ep_gpo_templates.zip` alongside `ep_setup.exe`, `ep_setup_arm64.exe`, `ep_binaries_x64.zip`, `ep_binaries_arm64.zip`, `ep_symbols_<tag>.zip`, and `SHA256SUMS.txt`.
+
 ## 26100.9711.71
 
 Tested on OS builds 22621.4317 x64, 22631.7652 x64, 26100.8037 ARM64, 26300.9711 x64, 26340.9767 x64, 26100.33650 x64, 28000.3231 x64, 28120.3302 x64, 29695.1001 x64, and 29698.1000 x64.

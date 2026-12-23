@@ -1472,6 +1472,10 @@ static BOOL GUI_Build(HDC hDC, HWND hwnd, POINT pt)
                             );
                         }
                     }
+                    else if (!wcsncmp(text, L"%BUILDGUARDSTRING%", 18))
+                    {
+                        BuildGuard_Evaluate(text, MAX_LINE_LENGTH);
+                    }
                     else
                     {
                         GUI_SubstituteLocalizedString(text, MAX_LINE_LENGTH);
@@ -2228,6 +2232,28 @@ static BOOL GUI_Build(HDC hDC, HWND hwnd, POINT pt)
                                     sei.lpParameters = L"/uninstall";
                                     ShellExecuteExW(&sei);
                                 }
+                            }
+                            else if (!strncmp(line + 1, "diagnostics", 11) || !strncmp(line + 1, "quicklaunch", 11))
+                            {
+                                BOOL bDiag = !strncmp(line + 1, "diagnostics", 11);
+                                wchar_t dllPath[MAX_PATH];
+                                ZeroMemory(dllPath, sizeof(dllPath));
+                                SHGetFolderPathW(NULL, SPECIAL_FOLDER, NULL, SHGFP_TYPE_CURRENT, dllPath);
+#if defined(_M_ARM64)
+                                wcscat_s(dllPath, MAX_PATH, _T(APP_RELATIVE_PATH) L"\\ExplorerPatcher.arm64.dll");
+#else
+                                wcscat_s(dllPath, MAX_PATH, _T(APP_RELATIVE_PATH) L"\\ExplorerPatcher.amd64.dll");
+#endif
+                                wchar_t runArgs[MAX_PATH + 64];
+                                swprintf_s(runArgs, ARRAYSIZE(runArgs), L"\"%s\",%s", dllPath, bDiag ? L"ZZExportDiagnostics" : L"ZZSetupQuickLaunch");
+                                SHELLEXECUTEINFOW sei;
+                                ZeroMemory(&sei, sizeof(sei));
+                                sei.cbSize = sizeof(sei);
+                                sei.hwnd = hwnd;
+                                sei.lpFile = L"rundll32.exe";
+                                sei.lpParameters = runArgs;
+                                sei.nShow = SW_SHOWNORMAL;
+                                ShellExecuteExW(&sei);
                             }
                             else if (!strncmp(line + 1, "update_weather", 14))
                             {

@@ -89,6 +89,14 @@ Windows Registry Editor Version 5.00
 ;x 2 Floating Bar (Anywhere on Screen)
 ;x 3 Hotkey Popup Only (Win+Alt+A)
 "XPAddressBar"=dword:00000001
+;c 6 XP Address Bar open URLs in
+;x 0 System Default Browser (Default)
+;x 1 Microsoft Edge
+;x 2 Google Chrome
+;x 3 Mozilla Firefox
+;x 4 Brave
+;x 5 Inline WebView2 Quick Browser Drawer
+"XPAddressBarBrowser"=dword:00000000
 ;c 4 XP Address Bar default browser search
 ;x 0 Google (Default)
 ;x 1 DuckDuckGo
@@ -97,6 +105,19 @@ Windows Registry Editor Version 5.00
 "XPAddressBarSearchEngine"=dword:00000000
 ;b Keep floating XP Address Bar always on top
 "XPAddressBarAlwaysOnTop"=dword:00000001
+;b Mirror XP Address Bar on secondary monitor taskbars
+"XPAddressBarMultiMonitor"=dword:00000000
+;b Register XP Address Bar as native COM Taskbar Toolbar (DeskBand)
+"XPAddressBarDeskBand"=dword:00000000
+;c 3 Windows Server status badge on taskbar (Win+Alt+S admin menu)
+;x 0 Disabled
+;x 1 Auto on Windows Server (Default)
+;x 2 Always Show (Server & Desktop)
+"ServerStatusBadge"=dword:00000001
+;b RDP low-bandwidth mode (disable blur/acrylic in Remote Desktop)
+"ServerRdpLowBandwidth"=dword:00000001
+;u Setup Classic XP Quick Launch toolbar folder
+;quicklaunch
 
 ;T %R:1101%
 [HKEY_CURRENT_USER\Software\ExplorerPatcher]
@@ -196,6 +217,9 @@ Windows Registry Editor Version 5.00
 ;p 2
 ;b Mica effect on title bar
 "MicaEffectOnTitlebar"=dword:00000000
+[HKEY_CURRENT_USER\Software\ExplorerPatcher]
+;b Classic XP Backspace key navigates Up one folder level
+"XPBackspaceGoesUp"=dword:00000001
 
 
 ;T %R:1301%
@@ -615,6 +639,8 @@ Windows Registry Editor Version 5.00
 ;export
 ;u %R:2015%
 ;reset
+;u Export diagnostics bundle to Desktop
+;diagnostics
 ;u %R:2102%
 ;uninstall
 
@@ -627,6 +653,7 @@ Windows Registry Editor Version 5.00
 ;e %R:2003%
 ;e %AUTHORSSTRING%
 ;t %OSVERSIONSTRING%
+;t %BUILDGUARDSTRING%
 ;y %R:2006% (https://github.com/valinet) 🡕
 ;https://github.com/valinet
 ;q

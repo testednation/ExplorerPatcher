@@ -1,4 +1,4 @@
-﻿#include "utility.h"
+#include "utility.h"
 #include "ImmersiveColor.h"
 
 #include <dcomptypes.h>
@@ -188,8 +188,12 @@ inline NTSTATUS NtDCompositionGetFrameStatistics(DCOMPOSITION_FRAME_STATISTICS* 
     return f ? f(pStatistics, pCapabilities) : (NTSTATUS)0xC0000002L; // STATUS_NOT_IMPLEMENTED
 }
 
+extern "C" BOOL ServerTools_IsRdpLowBandwidthActive(void);
+
 bool ShouldApplyBlur()
 {
+    if (ServerTools_IsRdpLowBandwidthActive())
+        return false;
     DCOMPOSITION_FRAME_STATISTICS statistics;
     COMPOSITION_CAPABILITY_INFO capabilities;
     return NtDCompositionGetFrameStatistics(&statistics, &capabilities) >= 0 && capabilities.areEffectsSupported && !capabilities.usingSoftwareDevice;

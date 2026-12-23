@@ -1725,6 +1725,26 @@ int WINAPI wWinMain(
                         RegCloseKey(hKey);
                     }
                 }
+                // Apply optional enterprise profile: ep_setup.exe /profile <path.reg>
+                for (int argi = 0; argi + 1 < argc; ++argi)
+                {
+                    if (!_wcsicmp(wargv[argi], L"/profile") && wargv[argi + 1][0])
+                    {
+                        WCHAR wszRegArgs[MAX_PATH * 2];
+                        swprintf_s(wszRegArgs, ARRAYSIZE(wszRegArgs), L"import \"%s\"", wargv[argi + 1]);
+                        SHELLEXECUTEINFOW seiReg = { sizeof(seiReg) };
+                        seiReg.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI;
+                        seiReg.lpFile = L"reg.exe";
+                        seiReg.lpParameters = wszRegArgs;
+                        seiReg.nShow = SW_HIDE;
+                        if (ShellExecuteExW(&seiReg) && seiReg.hProcess)
+                        {
+                            WaitForSingleObject(seiReg.hProcess, 10000);
+                            CloseHandle(seiReg.hProcess);
+                        }
+                        break;
+                    }
+                }
                 //ZZRestartExplorer(0, 0, 0, 0);
             }
         }

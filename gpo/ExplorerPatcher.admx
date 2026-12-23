@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   revision="1.0"
+                   schemaVersion="1.0"
+                   xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces>
+    <target prefix="explorerpatcher" namespace="ExplorerPatcher.Policies" />
+    <using prefix="windows" namespace="Microsoft.Policies.Windows" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <supportedOn>
+    <definitions>
+      <definition name="SUPPORTED_Windows10AndServer" displayName="$(string.SUPPORTED_Windows10AndServer)" />
+    </definitions>
+  </supportedOn>
+  <categories>
+    <category name="CAT_ExplorerPatcher" displayName="$(string.CAT_ExplorerPatcher)" />
+    <category name="CAT_XPAddressBar" displayName="$(string.CAT_XPAddressBar)">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+    </category>
+    <category name="CAT_ServerTools" displayName="$(string.CAT_ServerTools)">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+    </category>
+  </categories>
+  <policies>
+    <!-- Core Taskbar & Updates -->
+    <policy name="POL_OldTaskbar"
+            class="User"
+            displayName="$(string.POL_OldTaskbar)"
+            explainText="$(string.POL_OldTaskbar_Help)"
+            presentation="$(presentation.POL_OldTaskbar)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_OldTaskbar" valueName="OldTaskbar" required="true">
+          <item displayName="$(string.OPT_Taskbar_Win11)">
+            <value><decimal value="0" /></value>
+          </item>
+          <item displayName="$(string.OPT_Taskbar_Win10)">
+            <value><decimal value="1" /></value>
+          </item>
+          <item displayName="$(string.OPT_Taskbar_Win10EP)">
+            <value><decimal value="2" /></value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
+
+    <policy name="POL_UpdatePolicy"
+            class="User"
+            displayName="$(string.POL_UpdatePolicy)"
+            explainText="$(string.POL_UpdatePolicy_Help)"
+            presentation="$(presentation.POL_UpdatePolicy)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_UpdatePolicy" valueName="UpdatePolicy" required="true">
+          <item displayName="$(string.OPT_Update_Prompt)">
+            <value><decimal value="0" /></value>
+          </item>
+          <item displayName="$(string.OPT_Update_Notify)">
+            <value><decimal value="1" /></value>
+          </item>
+          <item displayName="$(string.OPT_Update_Never)">
+            <value><decimal value="2" /></value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
+
+    <policy name="POL_XPBackspaceGoesUp"
+            class="User"
+            displayName="$(string.POL_XPBackspaceGoesUp)"
+            explainText="$(string.POL_XPBackspaceGoesUp_Help)"
+            key="Software\ExplorerPatcher"
+            valueName="XPBackspaceGoesUp">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+
+    <!-- XP Address Bar -->
+    <policy name="POL_XPAddressBar"
+            class="User"
+            displayName="$(string.POL_XPAddressBar)"
+            explainText="$(string.POL_XPAddressBar_Help)"
+            presentation="$(presentation.POL_XPAddressBar)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_XPAddressBar" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_XPAddressBar" valueName="XPAddressBar" required="true">
+          <item displayName="$(string.OPT_XPAB_Disabled)">
+            <value><decimal value="0" /></value>
+          </item>
+          <item displayName="$(string.OPT_XPAB_Docked)">
+            <value><decimal value="1" /></value>
+          </item>
+          <item displayName="$(string.OPT_XPAB_Floating)">
+            <value><decimal value="2" /></value>
+          </item>
+          <item displayName="$(string.OPT_XPAB_HotkeyPopup)">
+            <value><decimal value="3" /></value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
+
+    <policy name="POL_XPAddressBarBrowser"
+            class="User"
+            displayName="$(string.POL_XPAddressBarBrowser)"
+            explainText="$(string.POL_XPAddressBarBrowser_Help)"
+            presentation="$(presentation.POL_XPAddressBarBrowser)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_XPAddressBar" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_XPAddressBarBrowser" valueName="XPAddressBarBrowser" required="true">
+          <item displayName="$(string.OPT_Browser_Default)">
+            <value><decimal value="0" /></value>
+          </item>
+          <item displayName="$(string.OPT_Browser_Edge)">
+            <value><decimal value="1" /></value>
+          </item>
+          <item displayName="$(string.OPT_Browser_Chrome)">
+            <value><decimal value="2" /></value>
+          </item>
+          <item displayName="$(string.OPT_Browser_Firefox)">
+            <value><decimal value="3" /></value>
+          </item>
+          <item displayName="$(string.OPT_Browser_Brave)">
+            <value><decimal value="4" /></value>
+          </item>
+          <item displayName="$(string.OPT_Browser_Inline)">
+            <value><decimal value="5" /></value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
+
+    <policy name="POL_XPAddressBarSearchEngine"
+            class="User"
+            displayName="$(string.POL_XPAddressBarSearchEngine)"
+            explainText="$(string.POL_XPAddressBarSearchEngine_Help)"
+            presentation="$(presentation.POL_XPAddressBarSearchEngine)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_XPAddressBar" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_XPAddressBarSearchEngine" valueName="XPAddressBarSearchEngine" required="true">
+          <item displayName="$(string.OPT_Search_Google)">
+            <value><decimal value="0" /></value>
+          </item>
+          <item displayName="$(string.OPT_Search_DuckDuckGo)">
+            <value><decimal value="1" /></value>
+          </item>
+          <item displayName="$(string.OPT_Search_Bing)">
+            <value><decimal value="2" /></value>
+          </item>
+          <item displayName="$(string.OPT_Search_DirectOnly)">
+            <value><decimal value="3" /></value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
+
+    <policy name="POL_XPAddressBarAlwaysOnTop"
+            class="User"
+            displayName="$(string.POL_XPAddressBarAlwaysOnTop)"
+            explainText="$(string.POL_XPAddressBarAlwaysOnTop_Help)"
+            key="Software\ExplorerPatcher"
+            valueName="XPAddressBarAlwaysOnTop">
+      <parentCategory ref="CAT_XPAddressBar" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+
+    <policy name="POL_XPAddressBarMultiMonitor"
+            class="User"
+            displayName="$(string.POL_XPAddressBarMultiMonitor)"
+            explainText="$(string.POL_XPAddressBarMultiMonitor_Help)"
+            key="Software\ExplorerPatcher"
+            valueName="XPAddressBarMultiMonitor">
+      <parentCategory ref="CAT_XPAddressBar" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+
+    <policy name="POL_XPAddressBarDeskBand"
+            class="User"
+            displayName="$(string.POL_XPAddressBarDeskBand)"
+            explainText="$(string.POL_XPAddressBarDeskBand_Help)"
+            key="Software\ExplorerPatcher"
+            valueName="XPAddressBarDeskBand">
+      <parentCategory ref="CAT_XPAddressBar" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+
+    <!-- Windows Server Tools -->
+    <policy name="POL_ServerStatusBadge"
+            class="User"
+            displayName="$(string.POL_ServerStatusBadge)"
+            explainText="$(string.POL_ServerStatusBadge_Help)"
+            presentation="$(presentation.POL_ServerStatusBadge)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_ServerTools" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_ServerStatusBadge" valueName="ServerStatusBadge" required="true">
+          <item displayName="$(string.OPT_Badge_Disabled)">
+            <value><decimal value="0" /></value>
+          </item>
+          <item displayName="$(string.OPT_Badge_AutoServer)">
+            <value><decimal value="1" /></value>
+          </item>
+          <item displayName="$(string.OPT_Badge_Always)">
+            <value><decimal value="2" /></value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
+
+    <policy name="POL_ServerRdpLowBandwidth"
+            class="User"
+            displayName="$(string.POL_ServerRdpLowBandwidth)"
+            explainText="$(string.POL_ServerRdpLowBandwidth_Help)"
+            key="Software\ExplorerPatcher"
+            valueName="ServerRdpLowBandwidth">
+      <parentCategory ref="CAT_ServerTools" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+  </policies>
+</policyDefinitions>
