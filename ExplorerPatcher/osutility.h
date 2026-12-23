@@ -98,6 +98,67 @@ inline BOOL IsWindows11Version22H2Build2134OrHigher()
     return global_rovi.dwBuildNumber == 22621 && global_ubr >= 2134;
 }
 
+static inline BOOL IsWindowsServer()
+{
+    static int s_isWindowsServer = 0; // 0 = uninitialized, 1 = TRUE, 2 = FALSE
+    if (s_isWindowsServer == 0)
+    {
+        s_isWindowsServer = 2;
+        HMODULE hMod = GetModuleHandleW(L"ntdll.dll");
+        if (hMod != NULL)
+        {
+            typedef NTSTATUS(WINAPI* RtlGetVersionExPtr)(PRTL_OSVERSIONINFOEXW);
+            RtlGetVersionExPtr fxPtr = (RtlGetVersionExPtr)GetProcAddress(hMod, "RtlGetVersion");
+            if (fxPtr != NULL)
+            {
+                RTL_OSVERSIONINFOEXW roviEx;
+                ZeroMemory(&roviEx, sizeof(roviEx));
+                roviEx.dwOSVersionInfoSize = sizeof(roviEx);
+                if (STATUS_SUCCESS == fxPtr(&roviEx))
+                {
+                    s_isWindowsServer = (roviEx.wProductType != VER_NT_WORKSTATION) ? 1 : 2;
+                }
+            }
+        }
+    }
+    return s_isWindowsServer == 1;
+}
+
+static inline BOOL IsWindowsServer2022()
+{
+    InitializeGlobalVersionAndUBR();
+    return IsWindowsServer() && global_rovi.dwBuildNumber == 20348;
+}
+
+static inline BOOL IsWindowsServer2025()
+{
+    InitializeGlobalVersionAndUBR();
+    return IsWindowsServer() && global_rovi.dwBuildNumber == 26100;
+}
+
+static inline BOOL IsWindowsServer2028OrHigher()
+{
+    InitializeGlobalVersionAndUBR();
+    return IsWindowsServer() && global_rovi.dwBuildNumber >= 29500;
+}
+
+static inline const WCHAR* GetWindowsVersionDisplayName()
+{
+    InitializeGlobalVersionAndUBR();
+    if (IsWindowsServer())
+    {
+        DWORD b = global_rovi.dwBuildNumber;
+        if (b >= 29500) return L"Windows Server 2028";
+        if (b >= 26000) return L"Windows Server 2025";
+        if (b >= 25398) return L"Windows Server 23H2";
+        if (b >= 20348) return L"Windows Server 2022";
+        if (b >= 17763) return L"Windows Server 2019";
+        if (b >= 14393) return L"Windows Server 2016";
+        return L"Windows Server";
+    }
+    return IsWindows11() ? L"Windows 11" : L"Windows 10";
+}
+
 #ifdef __cplusplus
 }
 #endif

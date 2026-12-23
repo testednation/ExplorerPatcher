@@ -1466,7 +1466,7 @@ static BOOL GUI_Build(HDC hDC, HWND hwnd, POINT pt)
                         {
                             swprintf_s(
                                 text, MAX_LINE_LENGTH, wszFormat,
-                                IsWindows11() ? L"Windows 11" : L"Windows 10",
+                                GetWindowsVersionDisplayName(),
                                 global_rovi.dwBuildNumber,
                                 global_ubr
                             );
@@ -4027,7 +4027,7 @@ __declspec(dllexport) int ZZGUI(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLin
         }
     }
 
-    wprintf(L"Running on Windows %d, OS Build %d.%d.%d.%d.\n", IsWindows11() ? 11 : 10, global_rovi.dwMajorVersion, global_rovi.dwMinorVersion, global_rovi.dwBuildNumber, global_ubr);
+    wprintf(L"Running on %s, OS Build %d.%d.%d.%d.\n", GetWindowsVersionDisplayName(), global_rovi.dwMajorVersion, global_rovi.dwMinorVersion, global_rovi.dwBuildNumber, global_ubr);
 
     GUI_UpdateLanguages();
 

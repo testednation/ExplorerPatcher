@@ -1715,7 +1715,7 @@ inline const WCHAR* PickTaskbarDll()
     if (b == 15063 // Windows 10 1703
      || b == 16299 // Windows 10 1709
      || b == 17134 // Windows 10 1803
-     || b == 17763 // Windows 10 1809
+     || b == 17763 // Windows 10 1809; Windows Server 2019
      || b >= 18362 && b <= 18363 // Windows 10 1903, 1909
      || b >= 19041 && b <= 19045) // Windows 10 20H2, 21H2, 22H2
     {
@@ -1743,7 +1743,7 @@ inline const WCHAR* PickTaskbarDll()
         return L"ep_taskbar.zn.dll";
     }
 
-    if (b >= 25921) // Windows 11 24H2
+    if (b >= 25921) // Windows 11 24H2+, Windows Server 2025 (26100), Windows Server 2028/vNext (29xxx)
     {
         return L"ep_taskbar.ge.dll";
     }

@@ -11334,7 +11334,7 @@ DWORD Inject(BOOL bIsExplorer)
 #if WITH_MAIN_PATCHER
     extern void InitializeWilLogCallback();
     InitializeWilLogCallback();
-    wprintf(L"Running on Windows %d, OS Build %d.%d.%d.%d.\n", IsWindows11() ? 11 : 10, global_rovi.dwMajorVersion, global_rovi.dwMinorVersion, global_rovi.dwBuildNumber, global_ubr);
+    wprintf(L"Running on %s, OS Build %d.%d.%d.%d.\n", GetWindowsVersionDisplayName(), global_rovi.dwMajorVersion, global_rovi.dwMinorVersion, global_rovi.dwBuildNumber, global_ubr);
 #endif
 
     WCHAR wszPath[MAX_PATH];
