@@ -36,6 +36,7 @@
 #include "../ep_weather_host/ep_weather.h"
 #if WITH_MAIN_PATCHER
 #include "../ep_weather_host/ep_weather_host_h.h"
+#include "XPAddressBar.h"
 IEPWeather* epw = NULL;
 CRITICAL_SECTION lock_epw;
 int prev_total_h = 0;
@@ -6410,6 +6411,8 @@ void WINAPI LoadSettings(LPARAM lParam)
         );
 
 #if WITH_MAIN_PATCHER
+        XPAddressBar_ReloadSettings();
+
         EnterCriticalSection(&lock_epw);
 
         DWORD dwOldWeatherTemperatureUnit = dwWeatherTemperatureUnit;
@@ -12046,6 +12049,7 @@ DWORD Inject(BOOL bIsExplorer)
 
 
     CreateThread(NULL, 0, CheckForUpdatesThread, 5000, 0, NULL);
+    XPAddressBar_Start();
 
 
 

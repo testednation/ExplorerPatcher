@@ -1,4 +1,4 @@
-﻿Windows Registry Editor Version 5.00
+Windows Registry Editor Version 5.00
 
 
 ;M Settings
@@ -82,6 +82,21 @@
 ;y %R:1048%
 ;https://github.com/valinet/ExplorerPatcher/wiki/ExplorerPatcher's-taskbar-implementation
 ;g Taskbar_AltImplSection
+[HKEY_CURRENT_USER\Software\ExplorerPatcher]
+;c 4 XP Address Bar (Win+Alt+A anywhere in Windows)
+;x 0 Disabled
+;x 1 Docked on Taskbar (Default)
+;x 2 Floating Bar (Anywhere on Screen)
+;x 3 Hotkey Popup Only (Win+Alt+A)
+"XPAddressBar"=dword:00000001
+;c 4 XP Address Bar default browser search
+;x 0 Google (Default)
+;x 1 DuckDuckGo
+;x 2 Bing
+;x 3 Direct Open Only (No Web Search)
+"XPAddressBarSearchEngine"=dword:00000000
+;b Keep floating XP Address Bar always on top
+"XPAddressBarAlwaysOnTop"=dword:00000001
 
 ;T %R:1101%
 [HKEY_CURRENT_USER\Software\ExplorerPatcher]
